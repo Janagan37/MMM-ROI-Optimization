@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Health MMM platform prototype</title>
+<meta name="description" content="Marketing mix modeling and ROI optimization prototype for a health insurer: adstock and saturation regression on synthetic weekly policy sales, channel contribution, ROMI, budget optimizer, monitoring and roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Star Health Insurance · AI-driven marketing mix modeling</div>
+    <h1>Marketing mix modeling and ROI optimization platform</h1>
+    <p class="lede">A working prototype of the proposed solution: measure each channel's incremental policies, calculate ROMI, separate external factors, and recommend a budget.</p>
+  </header>
+  <div class="flag"><b>Illustrative data.</b> Every number on these pages comes from a synthetic 104-week dataset generated in your browser with a fixed random seed, then fitted with a real regression. None of it is Star Health data. Real channel ROI needs the internal datasets listed under Data.</div>
+
+  <div class="tabbar" role="tablist" aria-label="Sections" id="tabbar"></div>
+
+  <section class="panel" id="p-overview" role="tabpanel">
+    <h2>Executive overview</h2>
+    <p class="sub">Last 52 weeks of the synthetic dataset. Incremental policies are the part of sales the fitted model attributes to paid channels, after controlling for season, price and competitors.</p>
+    <div class="tiles" id="t-exec"></div>
+    <div class="grid2">
+      <div class="card"><h3>What drove weekly policies</h3><div class="bars" id="decomp"></div><p class="small">Average per week over the last 52 weeks. Price and competitor effects are negative: they pull sales down.</p></div>
+      <div class="card"><h3>The six parts of the solution</h3>
+        <ol class="list">
+          <li><b>Data collection and integration.</b> Internal systems plus public sources.</li>
+          <li><b>Processing and feature engineering.</b> Cleaning, adstock, saturation.</li>
+          <li><b>Marketing mix modeling.</b> Regression on weekly new policies.</li>
+          <li><b>Incrementality and ROI.</b> Experiments check the model.</li>
+          <li><b>Budget optimization.</b> Response curves and constraints.</li>
+          <li><b>Performance dashboard.</b> This prototype.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-channels" role="tabpanel">
+    <h2>Channel contribution</h2>
+    <p class="sub">Incremental policies by channel over the last 52 weeks, and the response curve of each channel: how many policies a week extra spend buys, and where it flattens.</p>
+    <div class="grid2">
+      <div class="card"><h3>Incremental policies and share</h3><div class="bars" id="contrib"></div></div>
+      <div class="card"><h3>Saturation and carryover</h3><div class="tablebox" style="border:0"><table style="min-width:0"><thead><tr><th>Channel</th><th class="r">Effect reached</th><th class="r">Carryover</th></tr></thead><tbody id="satrows"></tbody></table></div><p class="small">Effect reached is the share of the channel's maximum effect that today's spend already captures. Carryover is the weeks for half an ad's effect to fade, a setting of this demo.</p></div>
+    </div>
+    <div class="card"><h3>Response curves</h3><div class="legend" id="lg-resp"></div><div class="chart" id="ch-resp"></div><p class="small">Weekly incremental policies against spend as a share of today's weekly spend. The dashed line marks today.</p></div>
+  </section>
+
+  <section class="panel" id="p-roi" role="tabpanel">
+    <h2>ROI analysis</h2>
+    <p class="sub">Revenue is not profit, so ROMI uses contribution profit per incremental policy. Change the assumption and every figure updates.</p>
+    <div class="ctrls"><label class="ctrl">Contribution profit per policy (assumption)<b><span class="profit-out"></span></b><input class="profit-in" type="range" min="1000" max="12000" step="250"></label></div>
+    <div class="tiles" id="t-roi"></div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Channel</th><th class="r">Spend, ₹ crore</th><th class="r">Incremental policies</th><th class="r">Cost per incremental policy, ₹</th><th class="r">Contribution profit, ₹ crore</th><th class="r">ROMI</th><th class="r">Next ₹1 crore returns</th><th>Read</th></tr></thead>
+      <tbody id="roirows"></tbody>
+    </table></div>
+    <p class="small">ROMI = (incremental contribution profit − marketing spend) ÷ marketing spend × 100. CAC needs the number of customers each channel acquired from CRM, so it is not shown for synthetic data. "Read" is a rule of thumb: room to grow above 25% on the next crore, past saturation below 0%.</p>
+  </section>
+
+  <section class="panel" id="p-external" role="tabpanel">
+    <h2>External factors</h2>
+    <p class="sub">What the model attributes to season, festivals, price changes and competitor activity, so that marketing is not credited for them.</p>
+    <div class="card"><h3>Weekly effect of non-marketing factors</h3><div class="legend" id="lg-ext"></div><div class="chart" id="ch-ext"></div></div>
+    <div class="tablebox"><table style="min-width:520px"><thead><tr><th>Factor</th><th>Estimated effect</th></tr></thead><tbody id="extrows"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="p-budget" role="tabpanel">
+    <h2>Budget optimization</h2>
+    <p class="sub">The optimizer moves money to channels with the highest return on the next rupee, within the limits you set. Then try your own allocation with the what-if sliders.</p>
+    <div class="ctrls">
+      <label class="ctrl">Total budget vs today<b id="o-bud"></b><input id="in-bud" type="range" min="70" max="140" step="1"></label>
+      <label class="ctrl">Allowed change per channel<b id="o-flex"></b><input id="in-flex" type="range" min="0" max="100" step="5"></label>
+      <label class="ctrl">Contribution profit per policy<b><span class="profit-out"></span></b><input class="profit-in" type="range" min="1000" max="12000" step="250"></label>
+    </div>
+    <div class="tiles" id="t-bud"></div>
+    <div class="tablebox"><table>
+      <thead><tr><th>Channel</th><th class="r">Today, ₹ crore a year</th><th class="r">Recommended, ₹ crore</th><th class="r">Change</th><th class="r">Incremental policies a year</th><th class="r">Policies vs today</th></tr></thead>
+      <tbody id="budrows"></tbody>
+    </table></div>
+    <div class="card"><h3>What-if scenario</h3>
+      <div id="wi"></div>
+      <div class="btns"><button class="act" id="wi-rec" type="button">Start from recommended</button><button class="act alt" id="wi-cur" type="button">Start from today</button></div>
+      <div class="tablebox" style="border:0"><table style="min-width:520px"><thead><tr><th>Scenario</th><th class="r">Spend, ₹ crore</th><th class="r">Incremental policies</th><th class="r">Profit after marketing, ₹ crore</th><th class="r">ROMI</th></tr></thead><tbody id="scen"></tbody></table></div>
+    </div>
+    <p class="small">Curves assume each channel keeps its fitted shape and the model is right. Treat moves of more than about a quarter of a channel's budget as tests to run with a holdout first.</p>
+  </section>
+
+  <section class="panel" id="p-monitor" role="tabpanel">
+    <h2>Model monitoring</h2>
+    <p class="sub">The model is fitted on the first 90 weeks. The last 14 weeks are held out to test prediction on data it has not seen.</p>
+    <div class="tiles" id="t-mon"></div>
+    <div class="card"><h3>Actual and predicted new policies</h3><div class="legend" id="lg-mon"></div><div class="chart" id="ch-mon"></div></div>
+    <div class="card"><h3>Prediction error by week</h3><div class="chart" id="ch-err"></div><p class="small">Percentage error of the prediction against actual policies. The shaded weeks are the holdout. A real deployment would refresh weekly and flag drift.</p></div>
+  </section>
+
+  <section class="panel" id="p-data" role="tabpanel">
+    <h2>Data requirements</h2>
+    <p class="sub">Internal data comes from Star Health systems, subject to authorization. External data is public. Weekly data with 2 years minimum and 3 or more preferred.</p>
+    <div class="tablebox"><table><thead><tr><th>Internal dataset</th><th>Required information</th><th>Potential source</th></tr></thead><tbody>
+      <tr><td>Policy sales</td><td>New policies issued, issuance date, premium</td><td>Policy Management System</td></tr>
+      <tr><td>Marketing spend</td><td>Channel and campaign spend</td><td>Marketing / Finance</td></tr>
+      <tr><td>Digital marketing</td><td>Impressions, clicks, reach, spend</td><td>Google Ads, Meta Ads</td></tr>
+      <tr><td>Lead generation</td><td>Enquiries, leads, applications</td><td>CRM</td></tr>
+      <tr><td>Conversion</td><td>Lead-to-policy conversion, acquisition source</td><td>CRM, Sales database</td></tr>
+      <tr><td>Product pricing</td><td>Premium changes, pricing, discounts</td><td>Product database</td></tr>
+      <tr><td>Customer segmentation</td><td>Geography, age group, product category</td><td>CRM, Policy database</td></tr>
+      <tr><td>Sales performance</td><td>Regional and product-wise sales</td><td>Sales database</td></tr>
+    </tbody></table></div>
+    <div class="tablebox"><table><thead><tr><th>External data</th><th>Source</th><th>Note</th></tr></thead><tbody>
+      <tr><td>Competitor advertisements and campaign periods</td><td>Meta Ad Library, Google Ads Transparency Center</td><td>No spend or conversions. Use activity as a proxy. Competitors: Care Health, Niva Bupa, HDFC ERGO, ICICI Lombard</td></tr>
+      <tr><td>Competitor promotions, launches, pricing</td><td>Official websites, brochures</td><td>Website research</td></tr>
+      <tr><td>Industry growth, regulation</td><td>IRDAI, General Insurance Council</td><td>Competitor annual reports for financials</td></tr>
+      <tr><td>Economic indicators</td><td>RBI, MOSPI</td><td>Inflation and macro conditions</td></tr>
+      <tr><td>Search interest</td><td>Google Trends</td><td>Relative index, not actual volume</td></tr>
+      <tr><td>Seasonality, demographics</td><td>Public calendars, government datasets</td><td>Month, quarter, festival dates</td></tr>
+    </tbody></table></div>
+    <div class="grid2">
+      <div class="card"><h3>Collection frequency</h3><div class="tablebox" style="border:0"><table style="min-width:0"><tbody>
+        <tr><td>Policy sales, spend, lead conversion, competitor ads</td><td>Weekly</td></tr>
+        <tr><td>Digital campaign performance</td><td>Daily or weekly</td></tr>
+        <tr><td>Google Trends</td><td>Weekly or monthly</td></tr>
+        <tr><td>Product pricing</td><td>When changes occur</td></tr>
+        <tr><td>Industry reports, economic indicators</td><td>Monthly or quarterly</td></tr></tbody></table></div></div>
+      <div class="card"><h3>Storage and stack</h3><p class="small">PostgreSQL tables: policy_sales, marketing_spend, marketing_performance, lead_conversion, competitor_activity, product_pricing, market_trends, seasonality_calendar.</p><p class="small">Python, Pandas, NumPy, Requests, BeautifulSoup, Statsmodels, Scikit-learn, Google Meridian or Meta Robyn, DoWhy or EconML, SciPy, FastAPI, Plotly, React, Airflow.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-method" role="tabpanel">
+    <h2>Method</h2>
+    <p class="sub">The prototype on the other pages runs this method on synthetic data. The same steps apply to real data.</p>
+    <div class="grid2">
+      <div class="card"><h3>Model</h3>
+<div class="code">Sales(t) = β0 + Σ βi · Saturation(Adstock(Spend i, t))
+         + Σ γj · External factor j(t) + ε(t)</div>
+        <p class="small">Sales(t) is new policies issued in week t. β0 is baseline sales. βi are channel effects. γj are the effects of season, price, competitors and the economy. ε(t) is unexplained variation.</p></div>
+      <div class="card"><h3>Adstock and saturation</h3>
+<div class="code">Adstock(t) = Spend(t) + decay × Adstock(t−1)
+Saturation(x) = 1 − exp(−x / c)</div>
+        <p class="small">Adstock captures delayed and carryover effects. Saturation captures diminishing returns. A higher c means a channel saturates later.</p></div>
+      <div class="card"><h3>ROI measures</h3>
+<div class="code">CAC = Marketing spend / New customers acquired
+Cost per incremental policy = Spend / Incremental policies
+ROMI = (Incremental contribution profit − Spend)
+       / Spend × 100</div>
+        <p class="small">Premium revenue is not treated as profit. Contribution profit must reflect acquisition, servicing and insurance economics.</p></div>
+      <div class="card"><h3>Techniques</h3>
+        <ul class="list"><li>Multiple regression for a first read of relationships</li><li>Time series: trend, seasonality, autoregressive terms, time-based cross-validation</li><li>Incrementality checks: geo holdouts, campaign holdouts, A/B tests, difference-in-differences where assumptions hold</li><li>Budget optimization: maximize incremental contribution profit under total and per-channel limits</li></ul></div>
+    </div>
+    <div class="card"><h3>Architecture</h3>
+      <div class="tablebox" style="border:0"><table style="min-width:520px"><tbody>
+        <tr><td><b>1 · Data sources</b></td><td>Internal systems and public sources</td></tr>
+        <tr><td><b>2 · Collection</b></td><td>Python extraction, APIs, authorized database connections, scheduled jobs</td></tr>
+        <tr><td><b>3 · Processing</b></td><td>Cleaning, validation, transformation, feature engineering</td></tr>
+        <tr><td><b>4 · Storage</b></td><td>Centralized PostgreSQL</td></tr>
+        <tr><td><b>5 · Analytics</b></td><td>MMM, regression, time series, incrementality, ROI, optimization</td></tr>
+        <tr><td><b>6 · Business intelligence</b></td><td>Interactive dashboards</td></tr></tbody></table></div></div>
+  </section>
+
+  <section class="panel" id="p-roadmap" role="tabpanel">
+    <h2>Roadmap, risks and success measures</h2>
+    <div class="phases" id="phases"></div>
+    <div class="tablebox"><table style="min-width:560px"><thead><tr><th>Challenge</th><th>Proposed mitigation</th></tr></thead><tbody>
+      <tr><td>Missing internal marketing data</td><td>Establish data access and alternative historical records</td></tr>
+      <tr><td>Incomplete attribution</td><td>Combine MMM with incrementality experiments</td></tr>
+      <tr><td>Inconsistent data frequency</td><td>Standardize to a common weekly or monthly interval</td></tr>
+      <tr><td>Competitor spend unavailable</td><td>Use transparent activity indicators as proxies</td></tr>
+      <tr><td>Delayed customer conversion</td><td>Apply adstock transformations</td></tr>
+      <tr><td>Diminishing marketing returns</td><td>Apply saturation modelling</td></tr>
+      <tr><td>Data quality issues</td><td>Implement validation and reconciliation</td></tr>
+      <tr><td>Correlation versus causation</td><td>Use experimental validation where feasible</td></tr>
+      <tr><td>Premium versus profitability confusion</td><td>Use incremental contribution economics</td></tr></tbody></table></div>
+    <div class="grid2">
+      <div class="card"><h3>Success metrics</h3><div class="tablebox" style="border:0"><table style="min-width:0"><tbody>
+        <tr><td>Sales</td><td>Incremental new policies</td></tr><tr><td>Marketing</td><td>Channel contribution</td></tr><tr><td>Financial</td><td>Incremental contribution profit</td></tr><tr><td>Acquisition</td><td>CAC and cost per incremental policy</td></tr><tr><td>ROI</td><td>Channel-wise ROMI</td></tr><tr><td>Optimization</td><td>Improvement in expected profitability</td></tr><tr><td>Model</td><td>Out-of-sample predictive accuracy</td></tr><tr><td>Monitoring</td><td>Actual versus predicted sales</td></tr></tbody></table></div><p class="small">Numerical targets are set after reviewing historical performance and stakeholder expectations.</p></div>
+      <div class="card"><h3>Assumptions and dependencies</h3><ul class="list"><li>Historical new policy sales data can be made available</li><li>Channel-wise marketing expenditure can be obtained</li><li>Campaign performance data exists for major digital channels</li><li>Product pricing information can be accessed</li><li>External market and competitor indicators can be collected</li><li>Data use complies with Star Health's security and privacy policies</li></ul><p class="small">Without complete internal data, a prototype like this one can run on public data and labelled synthetic data. Real channel ROI and incremental sales cannot be established reliably without internal data.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

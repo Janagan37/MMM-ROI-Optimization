@@ -1,0 +1,11 @@
+{
+  "name": "mmm-roi-optimization",
+  "version": "1.0.0",
+  "description": "Marketing mix modeling and ROI optimization prototype (synthetic data, runs in the browser)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "UNLICENSED"
+}
