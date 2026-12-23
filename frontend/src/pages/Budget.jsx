@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { request } from "../api.js";
+import { Card, Page, Table, Tiles } from "../components/ui.jsx";
+import { Lines, Pairs } from "../components/charts.jsx";
+import { crore, dec, lakhToCrore, num, pct, signed } from "../format.js";
+
+function Slider({ label, value, shown, ...props }) {
+  return (
+    <label>{label}<b>{shown}</b><input type="range" value={value} {...props} /></label>
+  );
+}
+
+export default function Budget({ meta }) {
+  const [input, setInput] = useState({ budget_pct: 100, flex_pct: 30, margin: meta.default_margin });
+  const [plan, setPlan] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => {
+      request("optimize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) })
+        .then((p) => live && (setPlan(p), setError(null)))
+        .catch((e) => live && setError(e.message));
+    }, 250);
+    return () => { live = false; clearTimeout(timer); };
+  }, [input]);
+
+  const set = (key) => (e) => setInput((s) => ({ ...s, [key]: Number(e.target.value) }));
+  return (
+    <Page title="Budget optimization" intro="Moves money to the channels with the highest contribution on the next rupee, within your limits. National figures, per year.">
+      <div className="filters sliders">
+        <Slider label="Total budget vs today" shown={`${input.budget_pct}%`} value={input.budget_pct} min="70" max="130" step="1" onChange={set("budget_pct")} />
+        <Slider label="Max change per channel" shown={`±${input.flex_pct}%`} value={input.flex_pct} min="0" max="100" step="5" onChange={set("flex_pct")} />
+        <Slider label="Contribution margin (assumption)" shown={pct(input.margin)} value={input.margin} min="0.2" max="0.7" step="0.01" onChange={set("margin")} />
+      </div>
+      {error && <div className="error" role="alert">{error}</div>}
+      {plan && (
+        <>
+          {plan.flex_pct > input.flex_pct && <p className="note">Channel limit widened to ±{dec(plan.flex_pct, 0)}% so the total budget can be reached.</p>}
+          <Tiles items={[
+            ["Yearly media budget", lakhToCrore(plan.recommended.spend_lakh), `today ${lakhToCrore(plan.current.spend_lakh)}`],
+            ["Expected incremental policies", num(plan.recommended.incremental_policies), `90% range ${num(plan.recommended.policies_low)} to ${num(plan.recommended.policies_high)}`],
+            ["Change in net contribution", crore(plan.recommended.net - plan.current.net), "against today's allocation"],
+            ["ROMI", signed(plan.recommended.romi), `today ${signed(plan.current.romi)}`],
+          ]} />
+          {Math.max(...plan.channels.map((c) => c.marginal_romi_after)) < 0 && (
+            <div className="flag" role="note">At this budget the last rupee in every channel returns less than it costs. The total is above the profit-maximising level; try a lower budget.</div>
+          )}
+          <Card title="Weekly spend: today and recommended (₹ lakh)">
+            <Pairs data={plan.channels} x="name" format={(v) => dec(v, 1)} series={[
+              { key: "current_weekly_lakh", name: "Today", color: "var(--s1)" },
+              { key: "recommended_weekly_lakh", name: "Recommended", color: "var(--s2)" },
+            ]} />
+            <Table rows={plan.channels} columns={[
+              { key: "name", label: "Channel" }, { key: "action", label: "Action" },
+              { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
+              { key: "recommended_weekly_lakh", label: "Recommended / week", num: true, format: (v) => dec(v, 1) },
+              { key: "change", label: "Change", num: true, format: signed },
+              { key: "reason", label: "Why" },
+            ]} />
+          </Card>
+          <Card title="Budget scenarios: expected incremental policies per year" note="Each scenario is optimised within the channel limit. Ranges reflect model uncertainty only, not market change.">
+            <Lines data={plan.scenarios.map((s) => ({ ...s, budget: `${s.budget_pct}%` }))} x="budget" series={[
+              { key: "incremental_policies", name: "Expected", color: "var(--s1)" },
+              { key: "policies_low", name: "Low", color: "var(--s2)", dashed: true },
+              { key: "policies_high", name: "High", color: "var(--s3)", dashed: true },
+            ]} />
+            <Table rows={plan.scenarios} columns={[
+              { key: "budget_pct", label: "Budget", format: (v) => `${v}%` },
+              { key: "spend_lakh", label: "Yearly spend", num: true, format: lakhToCrore },
+              { key: "incremental_policies", label: "Incremental policies", num: true, format: num },
+              { key: "net", label: "Net contribution", num: true, format: crore },
+              { key: "romi", label: "ROMI", num: true, format: signed },
+            ]} />
+          </Card>
+        </>
+      )}
+    </Page>
+  );
+}

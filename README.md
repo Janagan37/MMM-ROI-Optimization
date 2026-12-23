@@ -1,5 +1,28 @@
 # MMM-ROI-Optimization
 
+## Full platform (React, FastAPI, PostgreSQL)
+
+Marketing intelligence, ROI measurement and budget optimization. **All sales, spend and ROI
+figures are synthetic**; only the competitor page holds public information.
+
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+ and PostgreSQL server binaries
+(`PG_BIN` if not in `/usr/lib/postgresql/18/bin`). No sudo: the database is private to this folder.
+
+```bash
+scripts/setup.sh   # once: dependencies, database, synthetic data, model, reports
+scripts/dev.sh     # API on :8000, dashboard on http://localhost:5173
+```
+
+Tests (after setup): `cd backend && .venv/bin/pytest`
+
+Documents: [requirements](docs/01-business-requirements.md), [architecture](docs/02-architecture.md),
+[data](docs/03-data.md), [model](docs/04-model.md), [deployment](docs/05-deployment.md),
+reports in [docs/reports](docs/reports).
+
+## Earlier static prototype
+
+The browser-only prototype below (`index.html`, `js/`, `css/`) is unchanged.
+
 Marketing mix modeling (MMM) and ROI optimization platform prototype for a health insurer.
 It generates a synthetic 104-week dataset (fixed seed), fits a regression with adstock and
 saturation in the browser, and shows channel contribution, ROMI, external factors, a budget

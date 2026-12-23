@@ -1,0 +1,1249 @@
+week_start,keyword,interest
+2023-12-25,health insurance,55.6
+2024-01-01,health insurance,66.7
+2024-01-08,health insurance,63.6
+2024-01-15,health insurance,62.8
+2024-01-22,health insurance,60.1
+2024-01-29,health insurance,67.5
+2024-02-05,health insurance,65.2
+2024-02-12,health insurance,65.7
+2024-02-19,health insurance,63.2
+2024-02-26,health insurance,68.3
+2024-03-04,health insurance,67.6
+2024-03-11,health insurance,64.9
+2024-03-18,health insurance,63.9
+2024-03-25,health insurance,64.4
+2024-04-01,health insurance,53.3
+2024-04-08,health insurance,55.4
+2024-04-15,health insurance,53.8
+2024-04-22,health insurance,56.8
+2024-04-29,health insurance,54.5
+2024-05-06,health insurance,54.5
+2024-05-13,health insurance,59.3
+2024-05-20,health insurance,53.6
+2024-05-27,health insurance,51.5
+2024-06-03,health insurance,56.4
+2024-06-10,health insurance,50.3
+2024-06-17,health insurance,56.2
+2024-06-24,health insurance,58.0
+2024-07-01,health insurance,55.7
+2024-07-08,health insurance,55.6
+2024-07-15,health insurance,50.5
+2024-07-22,health insurance,57.0
+2024-07-29,health insurance,56.6
+2024-08-05,health insurance,52.7
+2024-08-12,health insurance,60.5
+2024-08-19,health insurance,52.7
+2024-08-26,health insurance,51.5
+2024-09-02,health insurance,51.2
+2024-09-09,health insurance,55.8
+2024-09-16,health insurance,56.6
+2024-09-23,health insurance,56.9
+2024-09-30,health insurance,55.0
+2024-10-07,health insurance,53.8
+2024-10-14,health insurance,58.0
+2024-10-21,health insurance,53.7
+2024-10-28,health insurance,52.9
+2024-11-04,health insurance,59.5
+2024-11-11,health insurance,56.4
+2024-11-18,health insurance,57.2
+2024-11-25,health insurance,57.6
+2024-12-02,health insurance,54.6
+2024-12-09,health insurance,54.7
+2024-12-16,health insurance,57.7
+2024-12-23,health insurance,54.6
+2024-12-30,health insurance,57.0
+2025-01-06,health insurance,65.9
+2025-01-13,health insurance,63.2
+2025-01-20,health insurance,68.6
+2025-01-27,health insurance,63.0
+2025-02-03,health insurance,66.8
+2025-02-10,health insurance,66.4
+2025-02-17,health insurance,69.4
+2025-02-24,health insurance,63.5
+2025-03-03,health insurance,65.0
+2025-03-10,health insurance,66.1
+2025-03-17,health insurance,66.8
+2025-03-24,health insurance,68.5
+2025-03-31,health insurance,67.2
+2025-04-07,health insurance,56.5
+2025-04-14,health insurance,59.0
+2025-04-21,health insurance,61.7
+2025-04-28,health insurance,53.1
+2025-05-05,health insurance,56.5
+2025-05-12,health insurance,58.4
+2025-05-19,health insurance,56.8
+2025-05-26,health insurance,60.2
+2025-06-02,health insurance,55.8
+2025-06-09,health insurance,54.1
+2025-06-16,health insurance,58.8
+2025-06-23,health insurance,49.7
+2025-06-30,health insurance,55.5
+2025-07-07,health insurance,62.6
+2025-07-14,health insurance,56.8
+2025-07-21,health insurance,57.6
+2025-07-28,health insurance,54.4
+2025-08-04,health insurance,56.7
+2025-08-11,health insurance,56.5
+2025-08-18,health insurance,61.5
+2025-08-25,health insurance,54.3
+2025-09-01,health insurance,50.0
+2025-09-08,health insurance,57.9
+2025-09-15,health insurance,60.8
+2025-09-22,health insurance,55.2
+2025-09-29,health insurance,52.4
+2025-10-06,health insurance,54.3
+2025-10-13,health insurance,58.1
+2025-10-20,health insurance,55.6
+2025-10-27,health insurance,57.2
+2025-11-03,health insurance,51.2
+2025-11-10,health insurance,55.8
+2025-11-17,health insurance,59.1
+2025-11-24,health insurance,56.5
+2025-12-01,health insurance,54.6
+2025-12-08,health insurance,59.8
+2025-12-15,health insurance,59.7
+2025-12-22,health insurance,56.1
+2025-12-29,health insurance,55.4
+2026-01-05,health insurance,70.5
+2026-01-12,health insurance,65.9
+2026-01-19,health insurance,66.9
+2026-01-26,health insurance,71.8
+2026-02-02,health insurance,67.8
+2026-02-09,health insurance,66.1
+2026-02-16,health insurance,62.5
+2026-02-23,health insurance,67.5
+2026-03-02,health insurance,67.2
+2026-03-09,health insurance,65.9
+2026-03-16,health insurance,69.8
+2026-03-23,health insurance,64.3
+2026-03-30,health insurance,63.6
+2026-04-06,health insurance,55.6
+2026-04-13,health insurance,57.4
+2026-04-20,health insurance,53.8
+2026-04-27,health insurance,54.6
+2026-05-04,health insurance,55.4
+2026-05-11,health insurance,57.4
+2026-05-18,health insurance,55.8
+2026-05-25,health insurance,60.0
+2026-06-01,health insurance,52.0
+2026-06-08,health insurance,58.5
+2026-06-15,health insurance,56.1
+2026-06-22,health insurance,58.7
+2026-06-29,health insurance,62.5
+2026-07-06,health insurance,57.4
+2026-07-13,health insurance,58.1
+2026-07-20,health insurance,59.7
+2026-07-27,health insurance,54.3
+2026-08-03,health insurance,59.3
+2026-08-10,health insurance,59.8
+2026-08-17,health insurance,57.4
+2026-08-24,health insurance,59.4
+2026-08-31,health insurance,58.1
+2026-09-07,health insurance,55.9
+2026-09-14,health insurance,54.5
+2026-09-21,health insurance,60.3
+2026-09-28,health insurance,62.3
+2026-10-05,health insurance,55.9
+2026-10-12,health insurance,58.8
+2026-10-19,health insurance,54.9
+2026-10-26,health insurance,56.8
+2026-11-02,health insurance,56.8
+2026-11-09,health insurance,55.2
+2026-11-16,health insurance,57.9
+2026-11-23,health insurance,60.5
+2026-11-30,health insurance,59.5
+2026-12-07,health insurance,56.8
+2026-12-14,health insurance,61.7
+2023-12-25,family floater plan,40.3
+2024-01-01,family floater plan,51.3
+2024-01-08,family floater plan,43.5
+2024-01-15,family floater plan,54.3
+2024-01-22,family floater plan,46.2
+2024-01-29,family floater plan,43.7
+2024-02-05,family floater plan,44.0
+2024-02-12,family floater plan,48.9
+2024-02-19,family floater plan,48.8
+2024-02-26,family floater plan,48.6
+2024-03-04,family floater plan,48.0
+2024-03-11,family floater plan,43.7
+2024-03-18,family floater plan,46.1
+2024-03-25,family floater plan,40.6
+2024-04-01,family floater plan,37.2
+2024-04-08,family floater plan,41.0
+2024-04-15,family floater plan,34.6
+2024-04-22,family floater plan,45.2
+2024-04-29,family floater plan,42.4
+2024-05-06,family floater plan,36.4
+2024-05-13,family floater plan,41.0
+2024-05-20,family floater plan,40.6
+2024-05-27,family floater plan,38.8
+2024-06-03,family floater plan,40.6
+2024-06-10,family floater plan,38.4
+2024-06-17,family floater plan,39.0
+2024-06-24,family floater plan,40.4
+2024-07-01,family floater plan,40.2
+2024-07-08,family floater plan,39.9
+2024-07-15,family floater plan,39.9
+2024-07-22,family floater plan,41.4
+2024-07-29,family floater plan,40.9
+2024-08-05,family floater plan,36.0
+2024-08-12,family floater plan,37.0
+2024-08-19,family floater plan,42.6
+2024-08-26,family floater plan,42.8
+2024-09-02,family floater plan,40.3
+2024-09-09,family floater plan,38.1
+2024-09-16,family floater plan,40.9
+2024-09-23,family floater plan,40.5
+2024-09-30,family floater plan,34.9
+2024-10-07,family floater plan,38.9
+2024-10-14,family floater plan,35.2
+2024-10-21,family floater plan,37.5
+2024-10-28,family floater plan,38.7
+2024-11-04,family floater plan,42.9
+2024-11-11,family floater plan,33.3
+2024-11-18,family floater plan,37.7
+2024-11-25,family floater plan,40.2
+2024-12-02,family floater plan,40.2
+2024-12-09,family floater plan,40.6
+2024-12-16,family floater plan,35.9
+2024-12-23,family floater plan,38.1
+2024-12-30,family floater plan,37.2
+2025-01-06,family floater plan,48.6
+2025-01-13,family floater plan,45.0
+2025-01-20,family floater plan,45.3
+2025-01-27,family floater plan,45.7
+2025-02-03,family floater plan,41.9
+2025-02-10,family floater plan,46.5
+2025-02-17,family floater plan,42.4
+2025-02-24,family floater plan,45.6
+2025-03-03,family floater plan,43.3
+2025-03-10,family floater plan,48.1
+2025-03-17,family floater plan,45.1
+2025-03-24,family floater plan,49.8
+2025-03-31,family floater plan,39.4
+2025-04-07,family floater plan,41.4
+2025-04-14,family floater plan,40.1
+2025-04-21,family floater plan,38.6
+2025-04-28,family floater plan,43.4
+2025-05-05,family floater plan,34.3
+2025-05-12,family floater plan,38.3
+2025-05-19,family floater plan,40.9
+2025-05-26,family floater plan,39.3
+2025-06-02,family floater plan,36.8
+2025-06-09,family floater plan,39.3
+2025-06-16,family floater plan,36.6
+2025-06-23,family floater plan,36.8
+2025-06-30,family floater plan,35.9
+2025-07-07,family floater plan,40.2
+2025-07-14,family floater plan,38.3
+2025-07-21,family floater plan,43.8
+2025-07-28,family floater plan,39.6
+2025-08-04,family floater plan,33.7
+2025-08-11,family floater plan,39.4
+2025-08-18,family floater plan,34.7
+2025-08-25,family floater plan,36.7
+2025-09-01,family floater plan,37.7
+2025-09-08,family floater plan,34.6
+2025-09-15,family floater plan,36.0
+2025-09-22,family floater plan,35.6
+2025-09-29,family floater plan,37.6
+2025-10-06,family floater plan,37.0
+2025-10-13,family floater plan,36.9
+2025-10-20,family floater plan,41.4
+2025-10-27,family floater plan,38.5
+2025-11-03,family floater plan,38.1
+2025-11-10,family floater plan,39.8
+2025-11-17,family floater plan,41.7
+2025-11-24,family floater plan,40.5
+2025-12-01,family floater plan,34.3
+2025-12-08,family floater plan,38.2
+2025-12-15,family floater plan,38.8
+2025-12-22,family floater plan,39.3
+2025-12-29,family floater plan,36.5
+2026-01-05,family floater plan,44.0
+2026-01-12,family floater plan,41.6
+2026-01-19,family floater plan,42.8
+2026-01-26,family floater plan,40.8
+2026-02-02,family floater plan,46.9
+2026-02-09,family floater plan,42.4
+2026-02-16,family floater plan,41.3
+2026-02-23,family floater plan,44.3
+2026-03-02,family floater plan,43.8
+2026-03-09,family floater plan,41.8
+2026-03-16,family floater plan,44.5
+2026-03-23,family floater plan,41.9
+2026-03-30,family floater plan,44.7
+2026-04-06,family floater plan,36.4
+2026-04-13,family floater plan,36.9
+2026-04-20,family floater plan,35.4
+2026-04-27,family floater plan,34.7
+2026-05-04,family floater plan,37.0
+2026-05-11,family floater plan,32.4
+2026-05-18,family floater plan,39.7
+2026-05-25,family floater plan,35.1
+2026-06-01,family floater plan,41.4
+2026-06-08,family floater plan,37.9
+2026-06-15,family floater plan,35.9
+2026-06-22,family floater plan,34.6
+2026-06-29,family floater plan,37.4
+2026-07-06,family floater plan,37.2
+2026-07-13,family floater plan,37.1
+2026-07-20,family floater plan,38.1
+2026-07-27,family floater plan,36.3
+2026-08-03,family floater plan,38.8
+2026-08-10,family floater plan,34.0
+2026-08-17,family floater plan,35.4
+2026-08-24,family floater plan,37.4
+2026-08-31,family floater plan,33.9
+2026-09-07,family floater plan,35.9
+2026-09-14,family floater plan,39.6
+2026-09-21,family floater plan,36.0
+2026-09-28,family floater plan,34.6
+2026-10-05,family floater plan,38.5
+2026-10-12,family floater plan,32.8
+2026-10-19,family floater plan,34.8
+2026-10-26,family floater plan,38.3
+2026-11-02,family floater plan,33.7
+2026-11-09,family floater plan,36.2
+2026-11-16,family floater plan,35.4
+2026-11-23,family floater plan,39.4
+2026-11-30,family floater plan,31.9
+2026-12-07,family floater plan,34.1
+2026-12-14,family floater plan,34.6
+2023-12-25,senior citizen health insurance,30.9
+2024-01-01,senior citizen health insurance,35.4
+2024-01-08,senior citizen health insurance,35.2
+2024-01-15,senior citizen health insurance,37.7
+2024-01-22,senior citizen health insurance,35.9
+2024-01-29,senior citizen health insurance,31.1
+2024-02-05,senior citizen health insurance,30.7
+2024-02-12,senior citizen health insurance,33.0
+2024-02-19,senior citizen health insurance,33.1
+2024-02-26,senior citizen health insurance,33.4
+2024-03-04,senior citizen health insurance,37.2
+2024-03-11,senior citizen health insurance,33.0
+2024-03-18,senior citizen health insurance,37.4
+2024-03-25,senior citizen health insurance,37.6
+2024-04-01,senior citizen health insurance,30.9
+2024-04-08,senior citizen health insurance,29.5
+2024-04-15,senior citizen health insurance,34.1
+2024-04-22,senior citizen health insurance,28.8
+2024-04-29,senior citizen health insurance,32.2
+2024-05-06,senior citizen health insurance,31.7
+2024-05-13,senior citizen health insurance,34.4
+2024-05-20,senior citizen health insurance,32.1
+2024-05-27,senior citizen health insurance,31.3
+2024-06-03,senior citizen health insurance,33.9
+2024-06-10,senior citizen health insurance,30.4
+2024-06-17,senior citizen health insurance,32.8
+2024-06-24,senior citizen health insurance,31.8
+2024-07-01,senior citizen health insurance,31.6
+2024-07-08,senior citizen health insurance,27.9
+2024-07-15,senior citizen health insurance,31.6
+2024-07-22,senior citizen health insurance,29.2
+2024-07-29,senior citizen health insurance,33.1
+2024-08-05,senior citizen health insurance,37.7
+2024-08-12,senior citizen health insurance,31.3
+2024-08-19,senior citizen health insurance,34.2
+2024-08-26,senior citizen health insurance,34.5
+2024-09-02,senior citizen health insurance,29.2
+2024-09-09,senior citizen health insurance,33.9
+2024-09-16,senior citizen health insurance,31.4
+2024-09-23,senior citizen health insurance,31.1
+2024-09-30,senior citizen health insurance,34.3
+2024-10-07,senior citizen health insurance,31.0
+2024-10-14,senior citizen health insurance,31.1
+2024-10-21,senior citizen health insurance,34.4
+2024-10-28,senior citizen health insurance,35.7
+2024-11-04,senior citizen health insurance,32.7
+2024-11-11,senior citizen health insurance,34.3
+2024-11-18,senior citizen health insurance,29.2
+2024-11-25,senior citizen health insurance,32.5
+2024-12-02,senior citizen health insurance,33.9
+2024-12-09,senior citizen health insurance,30.8
+2024-12-16,senior citizen health insurance,34.6
+2024-12-23,senior citizen health insurance,33.7
+2024-12-30,senior citizen health insurance,33.8
+2025-01-06,senior citizen health insurance,40.1
+2025-01-13,senior citizen health insurance,40.3
+2025-01-20,senior citizen health insurance,34.2
+2025-01-27,senior citizen health insurance,35.7
+2025-02-03,senior citizen health insurance,38.7
+2025-02-10,senior citizen health insurance,36.7
+2025-02-17,senior citizen health insurance,42.5
+2025-02-24,senior citizen health insurance,40.3
+2025-03-03,senior citizen health insurance,35.6
+2025-03-10,senior citizen health insurance,35.8
+2025-03-17,senior citizen health insurance,34.6
+2025-03-24,senior citizen health insurance,38.7
+2025-03-31,senior citizen health insurance,36.3
+2025-04-07,senior citizen health insurance,32.2
+2025-04-14,senior citizen health insurance,30.8
+2025-04-21,senior citizen health insurance,36.3
+2025-04-28,senior citizen health insurance,32.2
+2025-05-05,senior citizen health insurance,31.9
+2025-05-12,senior citizen health insurance,29.5
+2025-05-19,senior citizen health insurance,35.3
+2025-05-26,senior citizen health insurance,34.9
+2025-06-02,senior citizen health insurance,36.2
+2025-06-09,senior citizen health insurance,38.1
+2025-06-16,senior citizen health insurance,35.1
+2025-06-23,senior citizen health insurance,33.7
+2025-06-30,senior citizen health insurance,30.7
+2025-07-07,senior citizen health insurance,35.0
+2025-07-14,senior citizen health insurance,35.7
+2025-07-21,senior citizen health insurance,35.5
+2025-07-28,senior citizen health insurance,30.1
+2025-08-04,senior citizen health insurance,38.1
+2025-08-11,senior citizen health insurance,36.6
+2025-08-18,senior citizen health insurance,34.1
+2025-08-25,senior citizen health insurance,34.5
+2025-09-01,senior citizen health insurance,30.5
+2025-09-08,senior citizen health insurance,36.1
+2025-09-15,senior citizen health insurance,34.5
+2025-09-22,senior citizen health insurance,32.6
+2025-09-29,senior citizen health insurance,40.4
+2025-10-06,senior citizen health insurance,39.4
+2025-10-13,senior citizen health insurance,37.5
+2025-10-20,senior citizen health insurance,35.7
+2025-10-27,senior citizen health insurance,32.7
+2025-11-03,senior citizen health insurance,35.8
+2025-11-10,senior citizen health insurance,37.1
+2025-11-17,senior citizen health insurance,35.7
+2025-11-24,senior citizen health insurance,35.9
+2025-12-01,senior citizen health insurance,36.6
+2025-12-08,senior citizen health insurance,33.3
+2025-12-15,senior citizen health insurance,38.3
+2025-12-22,senior citizen health insurance,38.8
+2025-12-29,senior citizen health insurance,35.3
+2026-01-05,senior citizen health insurance,38.7
+2026-01-12,senior citizen health insurance,45.8
+2026-01-19,senior citizen health insurance,43.4
+2026-01-26,senior citizen health insurance,34.8
+2026-02-02,senior citizen health insurance,40.4
+2026-02-09,senior citizen health insurance,38.2
+2026-02-16,senior citizen health insurance,38.6
+2026-02-23,senior citizen health insurance,39.2
+2026-03-02,senior citizen health insurance,41.1
+2026-03-09,senior citizen health insurance,40.7
+2026-03-16,senior citizen health insurance,37.9
+2026-03-23,senior citizen health insurance,38.5
+2026-03-30,senior citizen health insurance,36.1
+2026-04-06,senior citizen health insurance,37.1
+2026-04-13,senior citizen health insurance,38.1
+2026-04-20,senior citizen health insurance,39.6
+2026-04-27,senior citizen health insurance,40.0
+2026-05-04,senior citizen health insurance,37.8
+2026-05-11,senior citizen health insurance,36.6
+2026-05-18,senior citizen health insurance,43.1
+2026-05-25,senior citizen health insurance,35.5
+2026-06-01,senior citizen health insurance,34.5
+2026-06-08,senior citizen health insurance,36.8
+2026-06-15,senior citizen health insurance,38.5
+2026-06-22,senior citizen health insurance,41.4
+2026-06-29,senior citizen health insurance,37.0
+2026-07-06,senior citizen health insurance,34.2
+2026-07-13,senior citizen health insurance,40.1
+2026-07-20,senior citizen health insurance,37.2
+2026-07-27,senior citizen health insurance,35.7
+2026-08-03,senior citizen health insurance,36.2
+2026-08-10,senior citizen health insurance,38.9
+2026-08-17,senior citizen health insurance,34.2
+2026-08-24,senior citizen health insurance,42.4
+2026-08-31,senior citizen health insurance,38.4
+2026-09-07,senior citizen health insurance,39.0
+2026-09-14,senior citizen health insurance,41.5
+2026-09-21,senior citizen health insurance,37.1
+2026-09-28,senior citizen health insurance,39.2
+2026-10-05,senior citizen health insurance,38.9
+2026-10-12,senior citizen health insurance,40.4
+2026-10-19,senior citizen health insurance,45.4
+2026-10-26,senior citizen health insurance,36.6
+2026-11-02,senior citizen health insurance,39.2
+2026-11-09,senior citizen health insurance,44.8
+2026-11-16,senior citizen health insurance,37.3
+2026-11-23,senior citizen health insurance,43.7
+2026-11-30,senior citizen health insurance,39.9
+2026-12-07,senior citizen health insurance,42.4
+2026-12-14,senior citizen health insurance,41.3
+2023-12-25,diabetes health insurance,22.8
+2024-01-01,diabetes health insurance,22.8
+2024-01-08,diabetes health insurance,24.7
+2024-01-15,diabetes health insurance,26.9
+2024-01-22,diabetes health insurance,24.3
+2024-01-29,diabetes health insurance,22.6
+2024-02-05,diabetes health insurance,22.9
+2024-02-12,diabetes health insurance,28.9
+2024-02-19,diabetes health insurance,29.4
+2024-02-26,diabetes health insurance,23.7
+2024-03-04,diabetes health insurance,25.5
+2024-03-11,diabetes health insurance,28.7
+2024-03-18,diabetes health insurance,26.4
+2024-03-25,diabetes health insurance,25.9
+2024-04-01,diabetes health insurance,24.3
+2024-04-08,diabetes health insurance,20.1
+2024-04-15,diabetes health insurance,21.2
+2024-04-22,diabetes health insurance,24.9
+2024-04-29,diabetes health insurance,23.5
+2024-05-06,diabetes health insurance,24.2
+2024-05-13,diabetes health insurance,23.4
+2024-05-20,diabetes health insurance,20.0
+2024-05-27,diabetes health insurance,24.3
+2024-06-03,diabetes health insurance,26.6
+2024-06-10,diabetes health insurance,24.7
+2024-06-17,diabetes health insurance,25.3
+2024-06-24,diabetes health insurance,21.1
+2024-07-01,diabetes health insurance,22.9
+2024-07-08,diabetes health insurance,22.5
+2024-07-15,diabetes health insurance,22.4
+2024-07-22,diabetes health insurance,22.2
+2024-07-29,diabetes health insurance,25.3
+2024-08-05,diabetes health insurance,25.2
+2024-08-12,diabetes health insurance,26.0
+2024-08-19,diabetes health insurance,28.5
+2024-08-26,diabetes health insurance,24.5
+2024-09-02,diabetes health insurance,25.3
+2024-09-09,diabetes health insurance,24.6
+2024-09-16,diabetes health insurance,20.2
+2024-09-23,diabetes health insurance,21.6
+2024-09-30,diabetes health insurance,25.5
+2024-10-07,diabetes health insurance,23.3
+2024-10-14,diabetes health insurance,24.3
+2024-10-21,diabetes health insurance,21.0
+2024-10-28,diabetes health insurance,25.3
+2024-11-04,diabetes health insurance,23.9
+2024-11-11,diabetes health insurance,25.2
+2024-11-18,diabetes health insurance,25.3
+2024-11-25,diabetes health insurance,20.8
+2024-12-02,diabetes health insurance,27.7
+2024-12-09,diabetes health insurance,21.8
+2024-12-16,diabetes health insurance,24.3
+2024-12-23,diabetes health insurance,23.9
+2024-12-30,diabetes health insurance,27.7
+2025-01-06,diabetes health insurance,28.5
+2025-01-13,diabetes health insurance,30.7
+2025-01-20,diabetes health insurance,28.8
+2025-01-27,diabetes health insurance,28.3
+2025-02-03,diabetes health insurance,26.5
+2025-02-10,diabetes health insurance,27.4
+2025-02-17,diabetes health insurance,28.7
+2025-02-24,diabetes health insurance,29.3
+2025-03-03,diabetes health insurance,27.1
+2025-03-10,diabetes health insurance,32.3
+2025-03-17,diabetes health insurance,29.6
+2025-03-24,diabetes health insurance,26.1
+2025-03-31,diabetes health insurance,32.7
+2025-04-07,diabetes health insurance,21.8
+2025-04-14,diabetes health insurance,27.1
+2025-04-21,diabetes health insurance,24.8
+2025-04-28,diabetes health insurance,30.2
+2025-05-05,diabetes health insurance,28.4
+2025-05-12,diabetes health insurance,23.5
+2025-05-19,diabetes health insurance,29.0
+2025-05-26,diabetes health insurance,21.5
+2025-06-02,diabetes health insurance,28.7
+2025-06-09,diabetes health insurance,26.5
+2025-06-16,diabetes health insurance,24.4
+2025-06-23,diabetes health insurance,29.2
+2025-06-30,diabetes health insurance,28.8
+2025-07-07,diabetes health insurance,27.4
+2025-07-14,diabetes health insurance,27.7
+2025-07-21,diabetes health insurance,28.1
+2025-07-28,diabetes health insurance,26.2
+2025-08-04,diabetes health insurance,28.6
+2025-08-11,diabetes health insurance,22.6
+2025-08-18,diabetes health insurance,18.9
+2025-08-25,diabetes health insurance,28.6
+2025-09-01,diabetes health insurance,28.4
+2025-09-08,diabetes health insurance,25.9
+2025-09-15,diabetes health insurance,24.9
+2025-09-22,diabetes health insurance,31.0
+2025-09-29,diabetes health insurance,26.5
+2025-10-06,diabetes health insurance,26.3
+2025-10-13,diabetes health insurance,25.5
+2025-10-20,diabetes health insurance,29.9
+2025-10-27,diabetes health insurance,22.5
+2025-11-03,diabetes health insurance,27.6
+2025-11-10,diabetes health insurance,26.4
+2025-11-17,diabetes health insurance,27.9
+2025-11-24,diabetes health insurance,30.0
+2025-12-01,diabetes health insurance,27.2
+2025-12-08,diabetes health insurance,27.8
+2025-12-15,diabetes health insurance,23.8
+2025-12-22,diabetes health insurance,27.2
+2025-12-29,diabetes health insurance,26.0
+2026-01-05,diabetes health insurance,32.3
+2026-01-12,diabetes health insurance,31.2
+2026-01-19,diabetes health insurance,30.8
+2026-01-26,diabetes health insurance,32.3
+2026-02-02,diabetes health insurance,29.8
+2026-02-09,diabetes health insurance,29.3
+2026-02-16,diabetes health insurance,25.7
+2026-02-23,diabetes health insurance,32.1
+2026-03-02,diabetes health insurance,32.3
+2026-03-09,diabetes health insurance,32.2
+2026-03-16,diabetes health insurance,31.0
+2026-03-23,diabetes health insurance,35.1
+2026-03-30,diabetes health insurance,30.7
+2026-04-06,diabetes health insurance,34.1
+2026-04-13,diabetes health insurance,29.0
+2026-04-20,diabetes health insurance,27.8
+2026-04-27,diabetes health insurance,28.9
+2026-05-04,diabetes health insurance,29.8
+2026-05-11,diabetes health insurance,31.0
+2026-05-18,diabetes health insurance,34.8
+2026-05-25,diabetes health insurance,30.5
+2026-06-01,diabetes health insurance,32.0
+2026-06-08,diabetes health insurance,32.6
+2026-06-15,diabetes health insurance,31.5
+2026-06-22,diabetes health insurance,35.3
+2026-06-29,diabetes health insurance,29.7
+2026-07-06,diabetes health insurance,29.1
+2026-07-13,diabetes health insurance,27.7
+2026-07-20,diabetes health insurance,30.1
+2026-07-27,diabetes health insurance,25.6
+2026-08-03,diabetes health insurance,32.5
+2026-08-10,diabetes health insurance,29.3
+2026-08-17,diabetes health insurance,32.7
+2026-08-24,diabetes health insurance,32.1
+2026-08-31,diabetes health insurance,28.3
+2026-09-07,diabetes health insurance,36.6
+2026-09-14,diabetes health insurance,29.5
+2026-09-21,diabetes health insurance,29.4
+2026-09-28,diabetes health insurance,30.6
+2026-10-05,diabetes health insurance,32.9
+2026-10-12,diabetes health insurance,29.1
+2026-10-19,diabetes health insurance,33.8
+2026-10-26,diabetes health insurance,32.2
+2026-11-02,diabetes health insurance,31.5
+2026-11-09,diabetes health insurance,29.4
+2026-11-16,diabetes health insurance,32.4
+2026-11-23,diabetes health insurance,31.6
+2026-11-30,diabetes health insurance,27.2
+2026-12-07,diabetes health insurance,33.2
+2026-12-14,diabetes health insurance,30.1
+2023-12-25,maternity insurance,19.2
+2024-01-01,maternity insurance,19.8
+2024-01-08,maternity insurance,21.2
+2024-01-15,maternity insurance,21.0
+2024-01-22,maternity insurance,21.2
+2024-01-29,maternity insurance,21.1
+2024-02-05,maternity insurance,20.6
+2024-02-12,maternity insurance,24.9
+2024-02-19,maternity insurance,23.6
+2024-02-26,maternity insurance,23.8
+2024-03-04,maternity insurance,25.8
+2024-03-11,maternity insurance,21.3
+2024-03-18,maternity insurance,23.8
+2024-03-25,maternity insurance,21.4
+2024-04-01,maternity insurance,18.7
+2024-04-08,maternity insurance,24.2
+2024-04-15,maternity insurance,18.8
+2024-04-22,maternity insurance,27.2
+2024-04-29,maternity insurance,27.0
+2024-05-06,maternity insurance,15.7
+2024-05-13,maternity insurance,23.5
+2024-05-20,maternity insurance,19.2
+2024-05-27,maternity insurance,22.8
+2024-06-03,maternity insurance,21.9
+2024-06-10,maternity insurance,15.2
+2024-06-17,maternity insurance,21.9
+2024-06-24,maternity insurance,25.0
+2024-07-01,maternity insurance,22.3
+2024-07-08,maternity insurance,26.5
+2024-07-15,maternity insurance,20.1
+2024-07-22,maternity insurance,26.7
+2024-07-29,maternity insurance,22.0
+2024-08-05,maternity insurance,18.8
+2024-08-12,maternity insurance,23.6
+2024-08-19,maternity insurance,26.5
+2024-08-26,maternity insurance,22.8
+2024-09-02,maternity insurance,23.0
+2024-09-09,maternity insurance,22.8
+2024-09-16,maternity insurance,17.1
+2024-09-23,maternity insurance,27.7
+2024-09-30,maternity insurance,27.5
+2024-10-07,maternity insurance,26.5
+2024-10-14,maternity insurance,23.9
+2024-10-21,maternity insurance,23.2
+2024-10-28,maternity insurance,22.2
+2024-11-04,maternity insurance,27.0
+2024-11-11,maternity insurance,25.2
+2024-11-18,maternity insurance,20.3
+2024-11-25,maternity insurance,22.1
+2024-12-02,maternity insurance,24.3
+2024-12-09,maternity insurance,22.1
+2024-12-16,maternity insurance,25.3
+2024-12-23,maternity insurance,28.7
+2024-12-30,maternity insurance,28.7
+2025-01-06,maternity insurance,27.5
+2025-01-13,maternity insurance,23.6
+2025-01-20,maternity insurance,28.4
+2025-01-27,maternity insurance,22.9
+2025-02-03,maternity insurance,24.8
+2025-02-10,maternity insurance,24.4
+2025-02-17,maternity insurance,25.7
+2025-02-24,maternity insurance,27.1
+2025-03-03,maternity insurance,29.1
+2025-03-10,maternity insurance,27.3
+2025-03-17,maternity insurance,22.4
+2025-03-24,maternity insurance,28.2
+2025-03-31,maternity insurance,28.7
+2025-04-07,maternity insurance,26.9
+2025-04-14,maternity insurance,23.2
+2025-04-21,maternity insurance,24.5
+2025-04-28,maternity insurance,23.9
+2025-05-05,maternity insurance,27.3
+2025-05-12,maternity insurance,20.5
+2025-05-19,maternity insurance,24.1
+2025-05-26,maternity insurance,28.7
+2025-06-02,maternity insurance,24.2
+2025-06-09,maternity insurance,28.9
+2025-06-16,maternity insurance,27.6
+2025-06-23,maternity insurance,20.9
+2025-06-30,maternity insurance,23.5
+2025-07-07,maternity insurance,30.6
+2025-07-14,maternity insurance,21.6
+2025-07-21,maternity insurance,24.4
+2025-07-28,maternity insurance,26.3
+2025-08-04,maternity insurance,26.8
+2025-08-11,maternity insurance,30.3
+2025-08-18,maternity insurance,23.8
+2025-08-25,maternity insurance,26.7
+2025-09-01,maternity insurance,28.4
+2025-09-08,maternity insurance,25.8
+2025-09-15,maternity insurance,24.4
+2025-09-22,maternity insurance,25.5
+2025-09-29,maternity insurance,23.7
+2025-10-06,maternity insurance,26.8
+2025-10-13,maternity insurance,29.7
+2025-10-20,maternity insurance,25.8
+2025-10-27,maternity insurance,28.8
+2025-11-03,maternity insurance,22.2
+2025-11-10,maternity insurance,22.6
+2025-11-17,maternity insurance,30.5
+2025-11-24,maternity insurance,27.0
+2025-12-01,maternity insurance,28.6
+2025-12-08,maternity insurance,23.9
+2025-12-15,maternity insurance,25.3
+2025-12-22,maternity insurance,30.8
+2025-12-29,maternity insurance,27.8
+2026-01-05,maternity insurance,31.6
+2026-01-12,maternity insurance,30.1
+2026-01-19,maternity insurance,33.1
+2026-01-26,maternity insurance,28.9
+2026-02-02,maternity insurance,24.6
+2026-02-09,maternity insurance,28.0
+2026-02-16,maternity insurance,31.9
+2026-02-23,maternity insurance,31.3
+2026-03-02,maternity insurance,30.0
+2026-03-09,maternity insurance,33.8
+2026-03-16,maternity insurance,29.4
+2026-03-23,maternity insurance,28.1
+2026-03-30,maternity insurance,33.3
+2026-04-06,maternity insurance,27.4
+2026-04-13,maternity insurance,29.9
+2026-04-20,maternity insurance,25.7
+2026-04-27,maternity insurance,25.7
+2026-05-04,maternity insurance,27.9
+2026-05-11,maternity insurance,35.2
+2026-05-18,maternity insurance,30.9
+2026-05-25,maternity insurance,29.1
+2026-06-01,maternity insurance,28.9
+2026-06-08,maternity insurance,30.6
+2026-06-15,maternity insurance,30.5
+2026-06-22,maternity insurance,32.0
+2026-06-29,maternity insurance,35.4
+2026-07-06,maternity insurance,29.6
+2026-07-13,maternity insurance,37.2
+2026-07-20,maternity insurance,25.8
+2026-07-27,maternity insurance,31.3
+2026-08-03,maternity insurance,29.0
+2026-08-10,maternity insurance,32.2
+2026-08-17,maternity insurance,27.7
+2026-08-24,maternity insurance,29.0
+2026-08-31,maternity insurance,31.3
+2026-09-07,maternity insurance,27.9
+2026-09-14,maternity insurance,39.3
+2026-09-21,maternity insurance,34.5
+2026-09-28,maternity insurance,33.7
+2026-10-05,maternity insurance,32.7
+2026-10-12,maternity insurance,33.1
+2026-10-19,maternity insurance,31.6
+2026-10-26,maternity insurance,32.7
+2026-11-02,maternity insurance,31.5
+2026-11-09,maternity insurance,29.6
+2026-11-16,maternity insurance,31.9
+2026-11-23,maternity insurance,36.1
+2026-11-30,maternity insurance,33.4
+2026-12-07,maternity insurance,36.8
+2026-12-14,maternity insurance,35.3
+2023-12-25,opd cover,17.7
+2024-01-01,opd cover,13.7
+2024-01-08,opd cover,13.6
+2024-01-15,opd cover,12.2
+2024-01-22,opd cover,16.4
+2024-01-29,opd cover,12.3
+2024-02-05,opd cover,15.1
+2024-02-12,opd cover,9.2
+2024-02-19,opd cover,12.4
+2024-02-26,opd cover,17.3
+2024-03-04,opd cover,15.1
+2024-03-11,opd cover,17.2
+2024-03-18,opd cover,12.6
+2024-03-25,opd cover,13.4
+2024-04-01,opd cover,8.8
+2024-04-08,opd cover,13.1
+2024-04-15,opd cover,15.3
+2024-04-22,opd cover,12.7
+2024-04-29,opd cover,13.6
+2024-05-06,opd cover,11.0
+2024-05-13,opd cover,11.3
+2024-05-20,opd cover,13.6
+2024-05-27,opd cover,15.6
+2024-06-03,opd cover,12.8
+2024-06-10,opd cover,15.6
+2024-06-17,opd cover,16.8
+2024-06-24,opd cover,12.8
+2024-07-01,opd cover,11.1
+2024-07-08,opd cover,8.5
+2024-07-15,opd cover,14.8
+2024-07-22,opd cover,12.4
+2024-07-29,opd cover,14.6
+2024-08-05,opd cover,12.8
+2024-08-12,opd cover,13.9
+2024-08-19,opd cover,15.6
+2024-08-26,opd cover,13.8
+2024-09-02,opd cover,17.3
+2024-09-09,opd cover,12.9
+2024-09-16,opd cover,13.4
+2024-09-23,opd cover,14.0
+2024-09-30,opd cover,16.2
+2024-10-07,opd cover,12.5
+2024-10-14,opd cover,18.2
+2024-10-21,opd cover,10.9
+2024-10-28,opd cover,15.0
+2024-11-04,opd cover,16.4
+2024-11-11,opd cover,11.9
+2024-11-18,opd cover,16.7
+2024-11-25,opd cover,17.9
+2024-12-02,opd cover,16.5
+2024-12-09,opd cover,15.8
+2024-12-16,opd cover,15.9
+2024-12-23,opd cover,16.1
+2024-12-30,opd cover,18.7
+2025-01-06,opd cover,16.7
+2025-01-13,opd cover,16.3
+2025-01-20,opd cover,19.8
+2025-01-27,opd cover,19.2
+2025-02-03,opd cover,20.4
+2025-02-10,opd cover,15.0
+2025-02-17,opd cover,20.8
+2025-02-24,opd cover,17.6
+2025-03-03,opd cover,15.8
+2025-03-10,opd cover,20.2
+2025-03-17,opd cover,19.2
+2025-03-24,opd cover,15.8
+2025-03-31,opd cover,18.0
+2025-04-07,opd cover,19.3
+2025-04-14,opd cover,13.3
+2025-04-21,opd cover,19.2
+2025-04-28,opd cover,17.5
+2025-05-05,opd cover,19.4
+2025-05-12,opd cover,12.6
+2025-05-19,opd cover,22.3
+2025-05-26,opd cover,16.9
+2025-06-02,opd cover,17.0
+2025-06-09,opd cover,18.0
+2025-06-16,opd cover,20.1
+2025-06-23,opd cover,18.5
+2025-06-30,opd cover,22.8
+2025-07-07,opd cover,18.5
+2025-07-14,opd cover,23.3
+2025-07-21,opd cover,18.8
+2025-07-28,opd cover,19.4
+2025-08-04,opd cover,15.5
+2025-08-11,opd cover,17.6
+2025-08-18,opd cover,20.4
+2025-08-25,opd cover,16.2
+2025-09-01,opd cover,24.2
+2025-09-08,opd cover,20.6
+2025-09-15,opd cover,19.3
+2025-09-22,opd cover,20.1
+2025-09-29,opd cover,24.6
+2025-10-06,opd cover,22.5
+2025-10-13,opd cover,15.9
+2025-10-20,opd cover,19.7
+2025-10-27,opd cover,23.2
+2025-11-03,opd cover,18.9
+2025-11-10,opd cover,22.0
+2025-11-17,opd cover,15.6
+2025-11-24,opd cover,19.9
+2025-12-01,opd cover,21.8
+2025-12-08,opd cover,23.4
+2025-12-15,opd cover,20.5
+2025-12-22,opd cover,24.2
+2025-12-29,opd cover,18.3
+2026-01-05,opd cover,22.7
+2026-01-12,opd cover,23.7
+2026-01-19,opd cover,19.5
+2026-01-26,opd cover,26.7
+2026-02-02,opd cover,24.4
+2026-02-09,opd cover,21.0
+2026-02-16,opd cover,25.3
+2026-02-23,opd cover,21.9
+2026-03-02,opd cover,22.5
+2026-03-09,opd cover,20.9
+2026-03-16,opd cover,23.5
+2026-03-23,opd cover,19.1
+2026-03-30,opd cover,25.2
+2026-04-06,opd cover,28.5
+2026-04-13,opd cover,22.9
+2026-04-20,opd cover,18.4
+2026-04-27,opd cover,23.1
+2026-05-04,opd cover,24.2
+2026-05-11,opd cover,24.9
+2026-05-18,opd cover,24.5
+2026-05-25,opd cover,28.6
+2026-06-01,opd cover,24.5
+2026-06-08,opd cover,24.1
+2026-06-15,opd cover,26.1
+2026-06-22,opd cover,26.5
+2026-06-29,opd cover,25.0
+2026-07-06,opd cover,25.1
+2026-07-13,opd cover,24.2
+2026-07-20,opd cover,27.8
+2026-07-27,opd cover,22.3
+2026-08-03,opd cover,26.6
+2026-08-10,opd cover,28.7
+2026-08-17,opd cover,26.5
+2026-08-24,opd cover,22.4
+2026-08-31,opd cover,26.5
+2026-09-07,opd cover,28.9
+2026-09-14,opd cover,27.8
+2026-09-21,opd cover,24.7
+2026-09-28,opd cover,33.3
+2026-10-05,opd cover,30.0
+2026-10-12,opd cover,28.3
+2026-10-19,opd cover,35.0
+2026-10-26,opd cover,27.5
+2026-11-02,opd cover,24.6
+2026-11-09,opd cover,28.1
+2026-11-16,opd cover,28.9
+2026-11-23,opd cover,24.9
+2026-11-30,opd cover,30.7
+2026-12-07,opd cover,31.6
+2026-12-14,opd cover,25.8
+2023-12-25,super top up,16.4
+2024-01-01,super top up,21.0
+2024-01-08,super top up,20.8
+2024-01-15,super top up,25.2
+2024-01-22,super top up,24.4
+2024-01-29,super top up,23.6
+2024-02-05,super top up,25.0
+2024-02-12,super top up,23.3
+2024-02-19,super top up,22.7
+2024-02-26,super top up,23.4
+2024-03-04,super top up,23.8
+2024-03-11,super top up,24.5
+2024-03-18,super top up,25.8
+2024-03-25,super top up,22.7
+2024-04-01,super top up,17.8
+2024-04-08,super top up,17.2
+2024-04-15,super top up,17.1
+2024-04-22,super top up,20.7
+2024-04-29,super top up,16.9
+2024-05-06,super top up,18.4
+2024-05-13,super top up,16.2
+2024-05-20,super top up,20.6
+2024-05-27,super top up,21.6
+2024-06-03,super top up,19.3
+2024-06-10,super top up,23.8
+2024-06-17,super top up,13.7
+2024-06-24,super top up,17.3
+2024-07-01,super top up,20.7
+2024-07-08,super top up,15.2
+2024-07-15,super top up,18.8
+2024-07-22,super top up,19.4
+2024-07-29,super top up,18.6
+2024-08-05,super top up,19.2
+2024-08-12,super top up,21.5
+2024-08-19,super top up,22.1
+2024-08-26,super top up,15.9
+2024-09-02,super top up,16.2
+2024-09-09,super top up,20.6
+2024-09-16,super top up,16.6
+2024-09-23,super top up,24.4
+2024-09-30,super top up,19.4
+2024-10-07,super top up,20.3
+2024-10-14,super top up,19.3
+2024-10-21,super top up,18.8
+2024-10-28,super top up,18.0
+2024-11-04,super top up,24.1
+2024-11-11,super top up,20.8
+2024-11-18,super top up,14.9
+2024-11-25,super top up,18.4
+2024-12-02,super top up,21.4
+2024-12-09,super top up,21.1
+2024-12-16,super top up,23.2
+2024-12-23,super top up,20.8
+2024-12-30,super top up,19.6
+2025-01-06,super top up,25.8
+2025-01-13,super top up,27.0
+2025-01-20,super top up,27.7
+2025-01-27,super top up,24.8
+2025-02-03,super top up,25.6
+2025-02-10,super top up,27.9
+2025-02-17,super top up,26.9
+2025-02-24,super top up,26.3
+2025-03-03,super top up,28.7
+2025-03-10,super top up,24.8
+2025-03-17,super top up,28.2
+2025-03-24,super top up,29.8
+2025-03-31,super top up,26.8
+2025-04-07,super top up,20.6
+2025-04-14,super top up,18.2
+2025-04-21,super top up,20.0
+2025-04-28,super top up,19.3
+2025-05-05,super top up,23.5
+2025-05-12,super top up,20.4
+2025-05-19,super top up,20.4
+2025-05-26,super top up,23.9
+2025-06-02,super top up,21.0
+2025-06-09,super top up,22.6
+2025-06-16,super top up,20.4
+2025-06-23,super top up,22.3
+2025-06-30,super top up,20.9
+2025-07-07,super top up,24.6
+2025-07-14,super top up,22.1
+2025-07-21,super top up,18.0
+2025-07-28,super top up,20.4
+2025-08-04,super top up,18.5
+2025-08-11,super top up,23.0
+2025-08-18,super top up,23.7
+2025-08-25,super top up,22.4
+2025-09-01,super top up,20.5
+2025-09-08,super top up,19.0
+2025-09-15,super top up,21.8
+2025-09-22,super top up,20.3
+2025-09-29,super top up,24.3
+2025-10-06,super top up,21.1
+2025-10-13,super top up,23.2
+2025-10-20,super top up,20.9
+2025-10-27,super top up,24.9
+2025-11-03,super top up,19.7
+2025-11-10,super top up,21.4
+2025-11-17,super top up,23.8
+2025-11-24,super top up,26.6
+2025-12-01,super top up,18.9
+2025-12-08,super top up,19.3
+2025-12-15,super top up,23.7
+2025-12-22,super top up,26.5
+2025-12-29,super top up,24.7
+2026-01-05,super top up,30.5
+2026-01-12,super top up,26.1
+2026-01-19,super top up,29.4
+2026-01-26,super top up,30.1
+2026-02-02,super top up,29.4
+2026-02-09,super top up,29.7
+2026-02-16,super top up,30.9
+2026-02-23,super top up,22.9
+2026-03-02,super top up,24.0
+2026-03-09,super top up,26.2
+2026-03-16,super top up,29.4
+2026-03-23,super top up,28.3
+2026-03-30,super top up,25.9
+2026-04-06,super top up,27.4
+2026-04-13,super top up,22.9
+2026-04-20,super top up,23.9
+2026-04-27,super top up,25.8
+2026-05-04,super top up,28.9
+2026-05-11,super top up,23.4
+2026-05-18,super top up,24.1
+2026-05-25,super top up,20.6
+2026-06-01,super top up,23.6
+2026-06-08,super top up,20.6
+2026-06-15,super top up,22.7
+2026-06-22,super top up,25.8
+2026-06-29,super top up,24.8
+2026-07-06,super top up,26.4
+2026-07-13,super top up,24.7
+2026-07-20,super top up,27.0
+2026-07-27,super top up,21.7
+2026-08-03,super top up,27.3
+2026-08-10,super top up,22.8
+2026-08-17,super top up,23.4
+2026-08-24,super top up,23.6
+2026-08-31,super top up,29.0
+2026-09-07,super top up,22.6
+2026-09-14,super top up,25.7
+2026-09-21,super top up,25.6
+2026-09-28,super top up,24.9
+2026-10-05,super top up,22.7
+2026-10-12,super top up,21.9
+2026-10-19,super top up,21.9
+2026-10-26,super top up,27.6
+2026-11-02,super top up,22.9
+2026-11-09,super top up,21.9
+2026-11-16,super top up,27.4
+2026-11-23,super top up,26.6
+2026-11-30,super top up,25.0
+2026-12-07,super top up,23.8
+2026-12-14,super top up,18.4
+2023-12-25,80d tax saving,18.0
+2024-01-01,80d tax saving,49.5
+2024-01-08,80d tax saving,47.3
+2024-01-15,80d tax saving,47.3
+2024-01-22,80d tax saving,55.1
+2024-01-29,80d tax saving,45.7
+2024-02-05,80d tax saving,50.7
+2024-02-12,80d tax saving,48.0
+2024-02-19,80d tax saving,50.4
+2024-02-26,80d tax saving,46.9
+2024-03-04,80d tax saving,52.9
+2024-03-11,80d tax saving,49.1
+2024-03-18,80d tax saving,54.2
+2024-03-25,80d tax saving,53.4
+2024-04-01,80d tax saving,17.7
+2024-04-08,80d tax saving,17.4
+2024-04-15,80d tax saving,16.7
+2024-04-22,80d tax saving,17.5
+2024-04-29,80d tax saving,23.0
+2024-05-06,80d tax saving,24.0
+2024-05-13,80d tax saving,18.5
+2024-05-20,80d tax saving,22.7
+2024-05-27,80d tax saving,19.8
+2024-06-03,80d tax saving,19.3
+2024-06-10,80d tax saving,19.6
+2024-06-17,80d tax saving,21.9
+2024-06-24,80d tax saving,14.9
+2024-07-01,80d tax saving,19.0
+2024-07-08,80d tax saving,18.4
+2024-07-15,80d tax saving,22.0
+2024-07-22,80d tax saving,21.8
+2024-07-29,80d tax saving,22.5
+2024-08-05,80d tax saving,21.6
+2024-08-12,80d tax saving,20.9
+2024-08-19,80d tax saving,17.9
+2024-08-26,80d tax saving,20.6
+2024-09-02,80d tax saving,19.1
+2024-09-09,80d tax saving,18.7
+2024-09-16,80d tax saving,14.4
+2024-09-23,80d tax saving,22.7
+2024-09-30,80d tax saving,17.6
+2024-10-07,80d tax saving,19.9
+2024-10-14,80d tax saving,24.7
+2024-10-21,80d tax saving,22.3
+2024-10-28,80d tax saving,18.8
+2024-11-04,80d tax saving,26.3
+2024-11-11,80d tax saving,22.6
+2024-11-18,80d tax saving,17.9
+2024-11-25,80d tax saving,18.9
+2024-12-02,80d tax saving,22.6
+2024-12-09,80d tax saving,22.1
+2024-12-16,80d tax saving,21.0
+2024-12-23,80d tax saving,17.0
+2024-12-30,80d tax saving,19.8
+2025-01-06,80d tax saving,52.2
+2025-01-13,80d tax saving,54.8
+2025-01-20,80d tax saving,50.4
+2025-01-27,80d tax saving,49.5
+2025-02-03,80d tax saving,49.5
+2025-02-10,80d tax saving,51.3
+2025-02-17,80d tax saving,45.5
+2025-02-24,80d tax saving,49.0
+2025-03-03,80d tax saving,49.7
+2025-03-10,80d tax saving,50.9
+2025-03-17,80d tax saving,49.8
+2025-03-24,80d tax saving,49.4
+2025-03-31,80d tax saving,48.8
+2025-04-07,80d tax saving,20.2
+2025-04-14,80d tax saving,21.3
+2025-04-21,80d tax saving,21.0
+2025-04-28,80d tax saving,22.5
+2025-05-05,80d tax saving,19.0
+2025-05-12,80d tax saving,21.6
+2025-05-19,80d tax saving,16.2
+2025-05-26,80d tax saving,19.2
+2025-06-02,80d tax saving,23.6
+2025-06-09,80d tax saving,17.8
+2025-06-16,80d tax saving,21.8
+2025-06-23,80d tax saving,18.4
+2025-06-30,80d tax saving,20.3
+2025-07-07,80d tax saving,16.2
+2025-07-14,80d tax saving,24.4
+2025-07-21,80d tax saving,23.8
+2025-07-28,80d tax saving,18.2
+2025-08-04,80d tax saving,17.5
+2025-08-11,80d tax saving,16.0
+2025-08-18,80d tax saving,20.6
+2025-08-25,80d tax saving,20.6
+2025-09-01,80d tax saving,21.5
+2025-09-08,80d tax saving,21.2
+2025-09-15,80d tax saving,17.6
+2025-09-22,80d tax saving,22.8
+2025-09-29,80d tax saving,24.0
+2025-10-06,80d tax saving,19.3
+2025-10-13,80d tax saving,18.6
+2025-10-20,80d tax saving,19.5
+2025-10-27,80d tax saving,19.1
+2025-11-03,80d tax saving,22.3
+2025-11-10,80d tax saving,22.3
+2025-11-17,80d tax saving,21.6
+2025-11-24,80d tax saving,19.3
+2025-12-01,80d tax saving,20.2
+2025-12-08,80d tax saving,22.6
+2025-12-15,80d tax saving,21.6
+2025-12-22,80d tax saving,20.6
+2025-12-29,80d tax saving,20.9
+2026-01-05,80d tax saving,52.9
+2026-01-12,80d tax saving,49.2
+2026-01-19,80d tax saving,47.5
+2026-01-26,80d tax saving,49.2
+2026-02-02,80d tax saving,54.8
+2026-02-09,80d tax saving,48.1
+2026-02-16,80d tax saving,53.1
+2026-02-23,80d tax saving,47.3
+2026-03-02,80d tax saving,50.2
+2026-03-09,80d tax saving,51.7
+2026-03-16,80d tax saving,49.1
+2026-03-23,80d tax saving,48.5
+2026-03-30,80d tax saving,51.1
+2026-04-06,80d tax saving,17.5
+2026-04-13,80d tax saving,22.8
+2026-04-20,80d tax saving,18.6
+2026-04-27,80d tax saving,21.3
+2026-05-04,80d tax saving,18.6
+2026-05-11,80d tax saving,19.8
+2026-05-18,80d tax saving,19.7
+2026-05-25,80d tax saving,22.5
+2026-06-01,80d tax saving,21.5
+2026-06-08,80d tax saving,17.2
+2026-06-15,80d tax saving,16.5
+2026-06-22,80d tax saving,17.1
+2026-06-29,80d tax saving,18.0
+2026-07-06,80d tax saving,22.7
+2026-07-13,80d tax saving,20.5
+2026-07-20,80d tax saving,22.8
+2026-07-27,80d tax saving,18.1
+2026-08-03,80d tax saving,19.3
+2026-08-10,80d tax saving,18.9
+2026-08-17,80d tax saving,16.2
+2026-08-24,80d tax saving,23.1
+2026-08-31,80d tax saving,17.3
+2026-09-07,80d tax saving,16.9
+2026-09-14,80d tax saving,20.8
+2026-09-21,80d tax saving,22.6
+2026-09-28,80d tax saving,22.0
+2026-10-05,80d tax saving,21.3
+2026-10-12,80d tax saving,23.8
+2026-10-19,80d tax saving,18.5
+2026-10-26,80d tax saving,15.8
+2026-11-02,80d tax saving,21.4
+2026-11-09,80d tax saving,19.1
+2026-11-16,80d tax saving,21.6
+2026-11-23,80d tax saving,24.8
+2026-11-30,80d tax saving,22.7
+2026-12-07,80d tax saving,20.9
+2026-12-14,80d tax saving,18.6
