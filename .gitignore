@@ -7,3 +7,6 @@ __pycache__/
 .pytest_cache/
 frontend/dist/
 .env
+
+# third-party agent skills; reinstall with: npx skills add Leonxlnx/taste-skill
+.claude/skills/
