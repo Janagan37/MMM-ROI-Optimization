@@ -6,47 +6,54 @@ Model run 1. Holdout: last 26 weeks.
 ## Out-of-sample accuracy (national weekly policies)
 | Model | Error (MAPE) |
 |---|---|
-| MMM | 0.83% |
-| Gradient boosting (prediction only) | 2.74% |
-| Same week last year | 5.81% |
+| MMM | 0.79% |
+| Gradient boosting (prediction only) | 2.81% |
+| Same week last year | 5.57% |
 
-Holdout R² 0.93; training error 0.56%.
+Holdout R² 0.94; training error 0.57%.
 
 ## Recovery of known channel effects (the dashboard's dataset)
 | Channel | True | Estimated | Error | 90% interval |
 |---|---|---|---|---|
-| Affiliate marketing | 206,609 | 208,784 | +1% | 177,384 to 260,043 |
-| Email | 41,154 | 58,380 | +42% | 39,939 to 91,631 |
-| Google Ads | 452,471 | 465,213 | +3% | 416,619 to 514,559 |
-| Meta Ads | 283,730 | 262,207 | -8% | 234,382 to 309,755 |
-| Print | 72,571 | 100,414 | +38% | 46,131 to 150,717 |
-| SMS | 25,405 | 20,520 | -19% | 0 to 44,330 |
-| Television | 631,277 | 618,260 | -2% | 582,084 to 656,615 |
-| YouTube | 115,406 | 104,939 | -9% | 80,417 to 135,481 |
+| Affiliate marketing | 205,444 | 189,860 | -8% | 143,071 to 251,592 |
+| Cinema | 26,914 | 17,294 | -36% | 9,259 to 31,959 |
+| Email | 40,350 | 64,209 | +59% | 39,842 to 93,433 |
+| Google Ads | 452,687 | 499,433 | +10% | 435,423 to 563,887 |
+| Meta Ads | 290,135 | 318,553 | +10% | 255,035 to 354,527 |
+| Outdoor | 149,699 | 157,437 | +5% | 129,839 to 208,845 |
+| Print | 75,638 | 112,520 | +49% | 65,425 to 149,612 |
+| Radio | 87,266 | 83,009 | -5% | 63,718 to 115,487 |
+| SMS | 25,662 | 36,569 | +43% | 12,380 to 63,637 |
+| Television | 644,733 | 623,729 | -3% | 586,982 to 674,315 |
+| YouTube | 118,266 | 95,362 | -19% | 76,783 to 113,165 |
 
-The interval contains the truth for 8 of 8 channels.
+The interval contains the truth for 10 of 11 channels.
 
 ## Recovery across 10 independently generated datasets
 | Channel | Median absolute error | Worst | Average bias |
 |---|---|---|---|
-| Affiliate marketing | 11% | 32% | -2% |
-| Email | 24% | 100% | -27% |
-| Google Ads | 6% | 8% | +1% |
-| Meta Ads | 5% | 26% | -1% |
-| Print | 12% | 30% | -9% |
-| SMS | 41% | 103% | +2% |
-| Television | 0% | 6% | -0% |
-| YouTube | 5% | 29% | +3% |
-| All marketing together | 1% | 5% | -1% |
+| Affiliate marketing | 15% | 36% | +2% |
+| Cinema | 26% | 68% | -22% |
+| Email | 34% | 100% | -13% |
+| Google Ads | 4% | 19% | +1% |
+| Meta Ads | 6% | 22% | +1% |
+| Outdoor | 18% | 27% | +9% |
+| Print | 19% | 50% | +2% |
+| Radio | 24% | 43% | -15% |
+| SMS | 61% | 100% | -16% |
+| Television | 2% | 11% | +1% |
+| YouTube | 16% | 29% | +5% |
+| All marketing together | 3% | 5% | +1% |
 
 Channels with large errors here should not be re-budgeted on model output alone.
 
 ## Geo holdout experiments
 | Experiment | Measured weekly loss | 95% range | Model expected |
 |---|---|---|---|
-| EXP-TV-N | 649 | 407 to 892 | 619 |
-| EXP-META-E | 131 | -27 to 289 | 257 |
-| EXP-GOOG-W | 475 | 300 to 650 | 642 |
+| EXP-TV-N | 727 | 509 to 946 | 605 |
+| EXP-META-E | 500 | 362 to 637 | 237 |
+| EXP-OOH-S | 281 | -315 to 877 | 194 |
+| EXP-GOOG-W | 339 | -9 to 688 | 615 |
 
 ## Limits of this validation
 - The synthetic data uses the same adstock and saturation shapes as the model. Real data will not, so these errors are a best case.

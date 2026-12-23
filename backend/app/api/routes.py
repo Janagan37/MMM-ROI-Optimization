@@ -1,11 +1,12 @@
 from typing import Annotated
 
 import pandas as pd
+import psycopg
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from ..analytics import budget, market, roi, scoring
-from ..analytics.data import Filters, fetch, latest_run, names
+from ..analytics.data import Filters, NotReady, fetch, latest_run, names
 from ..config import DEFAULT_MARGIN
 from ..db import query
 from .util import clean
@@ -221,6 +222,17 @@ class PlanRequest(BaseModel):
     budget_pct: float = Field(100, ge=50, le=150)
     flex_pct: float = Field(30, ge=0, le=100)
     margin: float = Field(DEFAULT_MARGIN, gt=0.15, le=0.9)
+
+
+@router.get("/churn")
+def churn():
+    try:
+        rows = query("SELECT report FROM mi.churn_report ORDER BY created_at DESC LIMIT 1")
+    except psycopg.errors.UndefinedTable:
+        rows = pd.DataFrame()
+    if rows.empty:
+        raise NotReady("no churn results yet; run: python -m app.pipeline churn")
+    return {**rows.report[0], "products": names("dim_product", "product_id")}
 
 
 @router.post("/optimize")

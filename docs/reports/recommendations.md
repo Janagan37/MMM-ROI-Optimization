@@ -3,50 +3,65 @@
 
 Based on synthetic data. Use to review the method, not to move real budget.
 
-At today's total budget with a ±30% channel limit, the estimated yearly gain in net contribution is ₹8.3 crore (margin assumption 38%).
+At today's total budget with a ±30% channel limit, the estimated yearly gain in net contribution is ₹11.0 crore (margin assumption 38%).
 
 ## Increase Google Ads by 30%
-The next rupee here returns +36% at today's spend and -2% at the recommended level, relative to other channels.
+The next rupee here returns +42% at today's spend and -0% at the recommended level, relative to other channels.
 
 Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
-## Reduce Television by 9%
-The next rupee here returns -16% at today's spend and -8% at the recommended level, relative to other channels.
-
-Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
-
-## Reduce YouTube by 30%
-The next rupee here returns -52% at today's spend and -36% at the recommended level, relative to other channels.
+## Reduce Outdoor by 30%
+The next rupee here returns -48% at today's spend and -27% at the recommended level, relative to other channels.
 
 Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
-## Increase Affiliate marketing by 29%
-The next rupee here returns +15% at today's spend and -8% at the recommended level, relative to other channels.
+## Reduce YouTube by 30%
+The next rupee here returns -53% at today's spend and -39% at the recommended level, relative to other channels.
 
 Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
 ## Reduce Print by 30%
-The next rupee here returns -51% at today's spend and -23% at the recommended level, relative to other channels.
+The next rupee here returns -46% at today's spend and -18% at the recommended level, relative to other channels.
 
-Confidence: low. Next step: Run a geo holdout test before moving budget.
+Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
-## Increase Meta Ads by 7%
-The next rupee here returns -3% at today's spend and -8% at the recommended level, relative to other channels.
+## Increase Television by 5%
+The next rupee here returns -13% at today's spend and -16% at the recommended level, relative to other channels.
 
 Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
+## Increase Affiliate marketing by 14%
+The next rupee here returns -4% at today's spend and -17% at the recommended level, relative to other channels.
+
+Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
+
+## Increase Meta Ads by 9%
+The next rupee here returns -8% at today's spend and -17% at the recommended level, relative to other channels.
+
+Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
+
+## Reduce Cinema by 30%
+The next rupee here returns -65% at today's spend and -57% at the recommended level, relative to other channels.
+
+Confidence: low. Next step: Run a geo holdout test before moving budget.
+
+## Increase Radio by 13%
+The next rupee here returns -9% at today's spend and -16% at the recommended level, relative to other channels.
+
+Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
+
+## Increase SMS by 30%
+The next rupee here returns +54% at today's spend and +23% at the recommended level, relative to other channels.
+
+Confidence: low. Next step: Run a geo holdout test before moving budget.
+
 ## Increase Email by 30%
-The next rupee here returns +137% at today's spend and +87% at the recommended level, relative to other channels.
+The next rupee here returns +177% at today's spend and +119% at the recommended level, relative to other channels.
 
 Confidence: low. Next step: Run a geo holdout test before moving budget.
 
-## Reduce SMS by 14%
-The next rupee here returns -19% at today's spend and -8% at the recommended level, relative to other channels.
-
-Confidence: low. Next step: Run a geo holdout test before moving budget.
-
-## Prioritise Super Star in campaign planning
-Top product opportunity score (64.8). Strongest: unit contribution (86/100). Weakest: demand growth (57/100).
+## Prioritise Senior Citizens Red Carpet in campaign planning
+Top product opportunity score (66.2). Strongest: unit contribution (100/100). Weakest: demand growth (44/100).
 
 Confidence: medium. Next step: Validate with real CRM and pricing data.
 

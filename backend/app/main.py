@@ -3,11 +3,13 @@ import psycopg
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from . import cache
 from .analytics.data import NotReady
 from .api.routes import router
 
 app = FastAPI(title="Marketing Intelligence & ROI API", version="1.0.0")
 app.include_router(router)
+app.middleware("http")(cache.middleware)
 
 
 @app.exception_handler(NotReady)

@@ -64,3 +64,5 @@ ROMI = (incremental contribution profit − spend) / spend × 100
 
 The model is fitted on the first 90 weeks and tested on the last 14. Channel coefficients are
 constrained to be non-negative.
+
+Start here: [how the platform works](docs/06-guide.md) (pages, data, analysis, diagrams).

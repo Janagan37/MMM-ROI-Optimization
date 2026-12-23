@@ -1,16 +1,16 @@
 import { Card, Load, Page, Table } from "../components/ui.jsx";
 import { Bars, Stack } from "../components/charts.jsx";
-import { channelColor, lakhToCrore, num, pivot, rupees, signed, crore } from "../format.js";
+import { lakhToCrore, num, rupees, signed, crore, groupData, groupSeries, wholeMonths } from "../format.js";
 
 export default function Roi({ query, meta }) {
-  const series = meta.channels.map((c) => ({ key: c.id, name: c.name, color: channelColor(c.id) }));
   return (
     <Page title="ROI and incremental contribution" intro="ROMI = (incremental contribution profit − media spend) ÷ media spend. Contribution per policy is premium × (margin − commission); margin is an assumption.">
       <Load path={`roi?${query}`}>
         {(d) => (
           <>
             <Card title="Return by channel" note={`Contribution margin ${(d.margin * 100).toFixed(0)}% before commission. The range is a 90% bootstrap interval. "Next ₹" is the return on a little extra spend at today's level.`}>
-              <Bars data={d.channels} label="name" value="romi" name="ROMI" format={signed} color={(r) => channelColor(r.channel_id)} />
+              <Bars data={d.channels} label="name" value="romi" name="ROMI" format={signed}
+                color={(r) => (r.romi < 0 ? "var(--s8)" : "var(--s1)")} />
               <Table rows={d.channels} columns={[
                 { key: "name", label: "Channel" },
                 { key: "spend_lakh", label: "Spend", num: true, format: lakhToCrore },
@@ -22,8 +22,8 @@ export default function Roi({ query, meta }) {
                 { key: "marginal_romi", label: "Next ₹", num: true, format: signed },
               ]} />
             </Card>
-            <Card title="Incremental policies by channel over time" note="Partial first and last months appear lower.">
-              <Stack data={pivot(d.monthly_incremental, "month", "channel_id", "incremental_policies")} x="month" series={series} />
+            <Card title="Incremental policies by channel group over time" note="Incomplete first and last months are left out.">
+              <Stack data={groupData(wholeMonths(d.monthly_incremental, meta), "month", "channel_id", "incremental_policies")} x="month" series={groupSeries} />
             </Card>
             <Card title="Top campaigns by spend" note="Campaign figures split each channel's modelled effect by adstocked spend. This is an allocation rule, not a separate measurement.">
               <Table rows={d.campaigns} columns={[

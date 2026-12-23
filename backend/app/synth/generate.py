@@ -9,11 +9,14 @@ from .catalog import AFFINITY, PRODUCTS
 N_WEEKS = 156
 START = "2023-12-25"  # Monday; ends 2026-12-14
 DIWALI = ["2023-11-12", "2024-11-01", "2025-10-21", "2026-11-08"]  # approximate
-CPM = {"google": 180, "meta": 120, "youtube": 150, "tv": 250, "print": 300, "affiliate": 200, "email": 40, "sms": 150}
+CPM = {"google": 180, "meta": 120, "youtube": 150, "tv": 250, "print": 300, "affiliate": 200, "email": 40, "sms": 150,
+       "radio": 90, "outdoor": 110, "cinema": 450}
 CTR = {"google": 0.035, "meta": 0.012, "youtube": 0.006, "affiliate": 0.02, "email": 0.025, "sms": 0.015}
-LEADS_PER_LAKH = {"google": 75, "meta": 90, "youtube": 20, "tv": 12, "print": 9, "affiliate": 85, "email": 140, "sms": 60}
+LEADS_PER_LAKH = {"google": 75, "meta": 90, "youtube": 20, "tv": 12, "print": 9, "affiliate": 85, "email": 140, "sms": 60,
+                  "radio": 14, "outdoor": 8, "cinema": 6}
 # Platform "attributed" policies over-credit click channels on purpose.
-ATTRIB_PER_LAKH = {"google": 75, "meta": 48, "youtube": 9, "tv": 0, "print": 0, "affiliate": 80, "email": 90, "sms": 30}
+ATTRIB_PER_LAKH = {"google": 75, "meta": 48, "youtube": 9, "tv": 0, "print": 0, "affiliate": 80, "email": 90, "sms": 30,
+                  "radio": 0, "outdoor": 0, "cinema": 0}
 
 
 def _ar(rng, n, rho, sd):
@@ -76,6 +79,12 @@ def generate(seed: int = 42) -> dict[str, pd.DataFrame]:
                 level *= np.where((t + offset) % 13 < 5, 1.7, 0.5)
             elif cid == "print":
                 level *= np.where(rng.random(T) < 0.3, 2.3, 0.45)
+            elif cid == "outdoor":  # sites are booked in four-week blocks
+                level *= np.repeat(rng.choice([0.25, 1.0, 1.8], T // 4 + 1), 4)[:T]
+            elif cid == "radio":  # heavier around festivals
+                level *= np.where(cal.festival == 1, 1.6, 0.9)
+            elif cid == "cinema":  # follows big film releases
+                level *= np.where(rng.random(T) < 0.22, 2.8, 0.4)
             spend = ch["base"] * w * season_push * level
             for e in gt.EXPERIMENTS:
                 if e["channel"] == cid and e["region"] == r["id"]:

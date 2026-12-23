@@ -217,7 +217,7 @@ Keeping cost basis and audience method as columns stops estimates being read as 
 |---|---|---|
 | 1 | Template for own offline plans, invoices and proofs; backfill two years | Weekly spend by channel and region reconciles with finance within an agreed tolerance |
 | 2 | Tracking numbers, QR links and codes on new material, with consent wording | Every live campaign has at least one response key |
-| 3 | Add radio, outdoor, cinema, events and direct mail to the model (the prototype's offline channels are TV and print only) | Refit passes holdout checks; uncertain channels flagged |
+| 3 | Add events and direct mail to the model (TV, print, radio, outdoor and cinema are modelled on synthetic data) and load real data for all of them | Refit passes holdout checks; uncertain channels flagged |
 | 4 | First geo holdout on the largest offline channel | Result compared with the model's estimate |
 | 5 | Public-source loaders: filed ad expense, ad spend reports, CBC rates | Sources refresh with provenance recorded |
 | 6 | Trial one ad-monitoring feed (TAM AdEx quote; ACRCloud trial) | Coverage of target markets and competitors confirmed |

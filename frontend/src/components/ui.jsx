@@ -59,6 +59,6 @@ export function Table({ columns, rows }) {
 export function Load({ path, children }) {
   const { data, error, loading } = useApi(path);
   if (error) return <div className="error" role="alert">{error}</div>;
-  if (!data) return <p className="note">Loading…</p>;
+  if (!data) return <p className="note loading">Loading…</p>;
   return <div className={loading ? "stale" : ""}>{children(data)}</div>;
 }

@@ -18,6 +18,9 @@ CHANNELS = [
     {"id": "affiliate", "name": "Affiliate marketing", "base": 30, "decay": 0.20, "half_sat": 45, "beta": 2200},
     {"id": "email", "name": "Email", "base": 4, "decay": 0.15, "half_sat": 5.6, "beta": 430},
     {"id": "sms", "name": "SMS", "base": 5, "decay": 0.10, "half_sat": 6.7, "beta": 280},
+    {"id": "radio", "name": "Radio", "base": 18, "decay": 0.35, "half_sat": 33, "beta": 960},
+    {"id": "outdoor", "name": "Outdoor", "base": 40, "decay": 0.70, "half_sat": 160, "beta": 1600},
+    {"id": "cinema", "name": "Cinema", "base": 10, "decay": 0.45, "half_sat": 22, "beta": 340},
 ]
 
 REGIONS = [
@@ -56,5 +59,6 @@ COMMISSION_RATE = 0.15  # sales-linked, per premium. NOT advertising spend.
 EXPERIMENTS = [
     {"id": "EXP-TV-N", "channel": "tv", "region": "N", "start": "2024-07-15", "weeks": 8},
     {"id": "EXP-META-E", "channel": "meta", "region": "E", "start": "2025-06-02", "weeks": 8},
+    {"id": "EXP-OOH-S", "channel": "outdoor", "region": "S", "start": "2025-02-03", "weeks": 8},
     {"id": "EXP-GOOG-W", "channel": "google", "region": "W", "start": "2026-05-04", "weeks": 8},
 ]

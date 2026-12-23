@@ -22,3 +22,8 @@ Leads, clicks and attributed policies are never used as evidence of incrementali
 
 Results: [EDA](reports/eda.md), [validation](reports/validation.md),
 [recommendations](reports/recommendations.md).
+
+## Customer retention (churn) model
+`python -m app.pipeline churn` generates 60,000 **synthetic** policies due for renewal (`app/synth/renewals.py`), fits a logistic regression on 75% of them, scores the rest, and stores the data in `mi.policy_renewal` and the results in `mi.churn_report`. It replaces only those two tables.
+
+The leaving drivers and their strengths are assumptions built into the data; only overall retention (about 86% by count) is set near a publicly reported figure. Recovering them shows the method works, not why any real customer leaves. On real data the effects are associations: for example, customers chosen for a renewal call may differ from those not called, so test each action on a random group. Withdrawn products have no renewals and are not modelled.

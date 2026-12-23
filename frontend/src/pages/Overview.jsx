@@ -1,8 +1,8 @@
 import { Card, Load, Page, Table, Tiles } from "../components/ui.jsx";
 import { Bars, Lines } from "../components/charts.jsx";
-import { crore, num, rupees, signed } from "../format.js";
+import { crore, num, rupees, signed, wholeMonths } from "../format.js";
 
-export default function Overview({ query }) {
+export default function Overview({ query, meta }) {
   return (
     <Page title="Executive overview" intro="What was sold, what marketing added on top of baseline demand, and what it returned.">
       <Load path={`overview?${query}`}>
@@ -19,8 +19,8 @@ export default function Overview({ query }) {
                 ["Cost per incremental policy", rupees(kpis.incremental_cac)],
                 ["Sales-linked commission", crore(kpis.commission), "reported separately"],
               ]} />
-              <Card title="New policies by month" note="Partial first and last months appear lower.">
-                <Lines data={monthly} x="month" series={[{ key: "policies_issued", name: "Policies issued", color: "var(--s1)" }]} />
+              <Card title="New policies by month" note="Incomplete first and last months are left out.">
+                <Lines data={wholeMonths(monthly, meta)} x="month" series={[{ key: "policies_issued", name: "Policies issued", color: "var(--s1)" }]} />
               </Card>
               <Card title="Average weekly policies by driver" note="Date and region filters apply to this chart. Negative bars pull sales down.">
                 <Bars data={bars} label="name" value="policies" name="Policies per week" />

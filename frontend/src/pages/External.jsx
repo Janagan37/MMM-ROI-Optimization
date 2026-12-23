@@ -1,11 +1,11 @@
 import { Card, Load, Page, Table } from "../components/ui.jsx";
-import { Lines } from "../components/charts.jsx";
-import { num, pivot } from "../format.js";
+import { Lines, Multiples } from "../components/charts.jsx";
+import { num, pivot, wholeMonths } from "../format.js";
 
 const COMPONENTS = ["tax season", "festivals", "price and GST", "competitors", "seasonality"];
 
-export default function External({ query }) {
-  const series = COMPONENTS.map((c, i) => ({ key: c, name: c, color: `var(--s${i + 1})` }));
+export default function External({ query, meta }) {
+  const items = COMPONENTS.map((c) => ({ key: c, name: c[0].toUpperCase() + c.slice(1) }));
   const single = (key, name) => [{ key, name, color: "var(--s1)" }];
   const one = (v) => v.toFixed(2);
   return (
@@ -13,8 +13,8 @@ export default function External({ query }) {
       <Load path={`external?${query}`}>
         {(d) => (
           <>
-            <Card title="Policies per month attributed to non-marketing factors" note="Partial first and last months appear smaller.">
-              <Lines data={pivot(d.monthly, "month", "component", "policies")} x="month" series={series} height={320} />
+            <Card title="Policies per month attributed to non-marketing factors" note="Each panel uses the same scale. Above zero adds sales, below zero removes them. Incomplete first and last months are left out.">
+              <Multiples items={items} data={pivot(wholeMonths(d.monthly, meta), "month", "component", "policies")} x="month" shared />
             </Card>
             <Card title="Estimated influence">
               <Table rows={d.factors} columns={[

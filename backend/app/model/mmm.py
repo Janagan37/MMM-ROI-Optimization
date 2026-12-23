@@ -15,7 +15,8 @@ from .transforms import adstock, saturate
 
 # Generic industry-style priors by channel type. These are NOT the synthetic ground truth.
 DECAY_PRIOR = {"tv": 0.6, "print": 0.5, "youtube": 0.45, "google": 0.3, "meta": 0.3,
-               "affiliate": 0.25, "email": 0.2, "sms": 0.15}
+               "affiliate": 0.25, "email": 0.2, "sms": 0.15,
+               "radio": 0.3, "outdoor": 0.55, "cinema": 0.35}
 DECAY_SD, LOGK_SD, K_MULT = 0.12, 0.4, 1.2
 
 

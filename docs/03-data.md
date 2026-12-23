@@ -22,14 +22,14 @@ duplicate rows, rupee-for-lakh unit errors), then load. Sites that refuse automa
 (starhealth.in returned HTTP 403) are collected by hand or with permission.
 
 ## Synthetic dataset
-156 weeks from 25 Dec 2023, 5 regions, 8 products, 8 channels. Files in `data/synthetic/`, each
+156 weeks from 25 Dec 2023, 5 regions, 8 products, 11 channels (including radio, outdoor and cinema). Files in `data/synthetic/`, each
 named `*_SYNTHETIC.csv`; `raw/` holds the deliberately dirtied marketing extract.
 
 True channel effects are fixed in `app/synth/ground_truth.py` before generation:
 `beta * (1 - exp(-adstock(spend) / half_sat))` with geometric adstock.
 
 Built in: tax-season spend and demand peaks, festival and financial year-end lifts, regional
-seasonality, two price revisions, competitor activity, latent demand shocks, noise, three geo
+seasonality, two price revisions, competitor activity, latent demand shocks, noise, four geo
 holdouts, and commission at 15% of premium.
 
 ## Assumptions
@@ -49,3 +49,5 @@ Each row says it must be checked against its source. Competitor spend, conversio
 marked unavailable.
 
 How offline advertising data is collected and where to get it: [research report](research/offline-advertising-data.md).
+
+Withdrawn and current insurance products compared: [research report](research/old-vs-new-products.md).

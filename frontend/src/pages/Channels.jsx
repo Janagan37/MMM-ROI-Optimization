@@ -1,6 +1,6 @@
 import { Card, Load, Page, Table } from "../components/ui.jsx";
-import { Bars, Lines, Stack } from "../components/charts.jsx";
-import { channelColor, compact, dec, lakhToCrore, num, pct, pivot, rupees } from "../format.js";
+import { Bars, Multiples, Stack } from "../components/charts.jsx";
+import { compact, dec, lakhToCrore, num, pct, rupees, groupData, groupSeries, wholeMonths } from "../format.js";
 
 function responseCurves(curves, current) {
   return Array.from({ length: 21 }, (_, i) => {
@@ -14,7 +14,7 @@ function responseCurves(curves, current) {
 }
 
 export default function Channels({ query, meta }) {
-  const series = meta.channels.map((c) => ({ key: c.id, name: c.name, color: channelColor(c.id) }));
+  const items = meta.channels.map((c) => ({ key: c.id, name: c.name }));
   return (
     <Page title="Marketing channels" intro="Spend and activity, then how each channel responds to more or less money.">
       <Load path={`channels?${query}`}>
@@ -36,11 +36,11 @@ export default function Channels({ query, meta }) {
                 { key: "incremental_cac", label: "Incremental CAC", num: true, format: rupees },
               ]} />
             </Card>
-            <Card title="Monthly spend by channel (₹ lakh)" note="Partial first and last months appear lower.">
-              <Stack data={pivot(d.monthly_spend, "month", "channel_id", "spend_lakh")} x="month" series={series} />
+            <Card title="Monthly spend by channel group (₹ lakh)" note="Incomplete first and last months are left out. The table above lists every channel.">
+              <Stack data={groupData(wholeMonths(d.monthly_spend, meta), "month", "channel_id", "spend_lakh")} x="month" series={groupSeries} />
             </Card>
             <Card title="Channel effectiveness score" note={`Weights: ${Object.entries(d.weights).map(([k, w]) => `${k.replaceAll("_", " ")} ${w * 100}%`).join(", ")}.`}>
-              <Bars data={d.scores} label="name" value="score" name="Score (0-100)" color={(r) => channelColor(r.channel_id)} />
+              <Bars data={d.scores} label="name" value="score" name="Score (0-100)" />
               <Table rows={d.scores.map((s) => ({ ...s, ...s.components }))} columns={[
                 { key: "name", label: "Channel" }, { key: "score", label: "Score", num: true },
                 ...Object.keys(d.weights).map((k) => ({ key: k, label: k.replaceAll("_", " "), num: true, format: num })),
@@ -48,8 +48,8 @@ export default function Channels({ query, meta }) {
               ]} />
               <ul className="note">{Object.keys(d.weights).map((k) => <li key={k}><b>{k.replaceAll("_", " ")}</b>: {d.anchors[k]}</li>)}</ul>
             </Card>
-            <Card title="Response curves: weekly incremental policies" note="Horizontal axis is weekly spend as a share of the last-52-week average (100% = today). National, all filters ignored.">
-              <Lines data={responseCurves(d.curves, d.current_weekly_lakh)} x="share" series={series} height={340} />
+            <Card title="Response curves: weekly incremental policies" note="Horizontal axis is weekly spend as a share of the last-52-week average (100% = today). Each chart has its own vertical scale. National, all filters ignored.">
+              <Multiples items={items} data={responseCurves(d.curves, d.current_weekly_lakh)} x="share" mark={{ x: "100%", label: "today" }} />
               <Table rows={d.curves.map((c) => ({ ...c, name: meta.channels.find((m) => m.id === c.channel_id)?.name }))} columns={[
                 { key: "name", label: "Channel" },
                 { key: "decay", label: "Adstock decay", num: true, format: dec },

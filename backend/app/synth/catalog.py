@@ -30,4 +30,7 @@ AFFINITY = {
     "affiliate": ["COMP", "FHO", "YOUNG", "SUPER"],
     "email": ["ASSURE", "DIAB", "WOMEN", "COMP"],
     "sms": ["SCRC", "ASSURE", "FHO"],
+    "radio": ["FHO", "YOUNG", "SCRC", "ASSURE"],
+    "outdoor": ["SUPER", "FHO", "COMP", "YOUNG"],
+    "cinema": ["YOUNG", "SUPER", "WOMEN"],
 }

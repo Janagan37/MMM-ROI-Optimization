@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 
 ALIASES = {"google ads": "google", "adwords": "google", "facebook": "meta", "meta ads": "meta",
-           "fb/insta": "meta", "yt": "youtube", "television": "tv", "newspaper": "print"}
+           "fb/insta": "meta", "yt": "youtube", "television": "tv", "newspaper": "print",
+           "fm radio": "radio", "ooh": "outdoor", "hoarding": "outdoor", "theatre": "cinema"}
 KEY = ["week_start", "region_id", "campaign_id"]
 RUPEE_THRESHOLD = 10_000  # a single weekly campaign row above this many lakh is a unit error
 

@@ -1,7 +1,6 @@
 import { Card, Load, Page, Table, Tiles } from "../components/ui.jsx";
-import { Lines } from "../components/charts.jsx";
+import { Lines, Multiples } from "../components/charts.jsx";
 import { num, pct, pivot, signed } from "../format.js";
-import { channelColor } from "../format.js";
 
 export default function Validation() {
   return (
@@ -29,8 +28,8 @@ export default function Validation() {
               ]} />
             </Card>
             <Card title="Stability: weekly effect as more data arrives">
-              <Lines data={pivot(r.stability, "weeks_used", "channel_id", "weekly_incremental")} x="weeks_used" height={320}
-                series={Object.entries(channels).map(([id, name]) => ({ key: id, name, color: channelColor(id) }))} />
+              <Multiples data={pivot(r.stability, "weeks_used", "channel_id", "weekly_incremental")} x="weeks_used"
+                items={Object.entries(channels).map(([key, name]) => ({ key, name }))} />
             </Card>
           </>
         )}

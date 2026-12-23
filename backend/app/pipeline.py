@@ -1,4 +1,4 @@
-"""generate -> clean -> load -> train.  Run:  python -m app.pipeline all"""
+"""generate -> clean -> load -> train -> churn.  Run:  python -m app.pipeline all"""
 import json
 import sys
 
@@ -9,12 +9,14 @@ from .config import BACKEND, DATA_DIR
 from .db import connect, copy_frame, query
 from .etl.clean import clean_marketing, dirty_marketing
 from .model import validate
+from .model.churn import analyse
 from .model.mmm import fit
 from .model.panel import build_panel
 from .analytics.contribution import contribution_table, decomposition_table
 from .synth import ground_truth as gt
 from .synth.catalog import DISCONTINUED, PRODUCTS
 from .synth.generate import generate
+from .synth.renewals import generate_renewals
 from .synth.social import keyword_interest, social_posts
 
 RAW = DATA_DIR / "synthetic" / "raw"
@@ -99,9 +101,20 @@ def train(reps: int = 80) -> None:
     print(f"model run {run_id}: test MAPE {report['test_mape']:.1%}")
 
 
+def churn(seed: int = 42) -> None:
+    policies, truth = generate_renewals(seed)
+    report = analyse(policies, truth)
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute((BACKEND / "sql" / "churn.sql").read_text())
+        copy_frame(cur, "mi.policy_renewal", policies)
+        cur.execute("INSERT INTO mi.churn_report (report) VALUES (%s)", (Jsonb(report),))
+    print(f"churn: {report['left_share']:.1%} left, test AUC {report['test_auc']:.2f}")
+
+
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else "all"
-    steps = {"generate": [make_data], "load": [load], "train": [train], "all": [make_data, load, train]}
+    steps = {"generate": [make_data], "load": [load], "train": [train], "churn": [churn],
+             "all": [make_data, load, train, churn]}
     if step not in steps:
         sys.exit(f"usage: python -m app.pipeline [{'|'.join(steps)}]")
     for f in steps[step]:
