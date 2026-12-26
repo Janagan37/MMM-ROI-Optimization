@@ -97,7 +97,7 @@ flowchart TB
 - **Channel score** = next-rupee return 35%, average ROMI 30%, certainty 25%, scale 10%.
 - Every score is scaled against fixed limits shown on screen, so adding an item does not move the others.
 
-**Limit:** confidence looks only at the width of the model's range. It ignores geo-test results, so a channel can show "high" although a test disagrees (Meta does today).
+Geo tests also count: if a test puts the model outside the measured range, confidence drops to low and the advice is to repeat the test. A test consistent with the model is noted. Tables on the dashboard have a **Download CSV** button.
 
 ## 6. Page by page
 

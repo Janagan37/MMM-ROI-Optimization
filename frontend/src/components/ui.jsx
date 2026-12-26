@@ -1,4 +1,5 @@
 import { useApi } from "../api.js";
+import { downloadCsv } from "../csv.js";
 
 export function Page({ title, intro, children }) {
   return (
@@ -37,7 +38,10 @@ export function Tiles({ items }) {
 /** columns: [{key, label, format, num}] */
 export function Table({ columns, rows }) {
   if (!rows?.length) return <p className="note">No data for this selection.</p>;
+  const name = window.location.pathname.slice(1) || "table";
   return (
+    <>
+    <button type="button" className="csv" onClick={() => downloadCsv(name, columns, rows)}>Download CSV</button>
     <div className="tablebox">
       <table>
         <thead><tr>{columns.map((c) => <th key={c.key} className={c.num ? "r" : ""}>{c.label}</th>)}</tr></thead>
@@ -52,6 +56,7 @@ export function Table({ columns, rows }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

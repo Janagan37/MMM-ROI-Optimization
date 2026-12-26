@@ -247,6 +247,15 @@ def model_report():
                   "curves": run["curves"], "report": run["report"], "channels": names("dim_channel", "channel_id")})
 
 
+def geo_verdict(experiments: list[dict], channel_id: str) -> str | None:
+    """'disagrees' if any geo test puts the model outside the measured range, 'agrees' if a test
+    that found a real effect contains it, None when there is no test or it is inconclusive."""
+    tests = [e for e in experiments if e["channel_id"] == channel_id]
+    if any(not e["ci_low"] <= e["model_weekly_loss"] <= e["ci_high"] for e in tests):
+        return "disagrees"
+    return "agrees" if any(e["ci_low"] > 0 for e in tests) else None
+
+
 @router.get("/recommendations")
 def recommendations(margin: Margin = DEFAULT_MARGIN):
     run = latest_run()
@@ -258,12 +267,18 @@ def recommendations(margin: Margin = DEFAULT_MARGIN):
             continue
         unsure = detail[c["channel_id"]]["uncertainty"]
         confidence = "high" if unsure < 0.35 else "medium" if unsure < 0.8 else "low"
-        items.append({
-            "title": f"{c['action']} {c['name']} by {abs(c['change']):.0%}",
-            "why": c["reason"], "confidence": confidence,
-            "next_step": "Run a geo holdout test before moving budget." if confidence == "low"
-            else "Phase in over 4-6 weeks and monitor actual against predicted.",
-        })
+        next_step = ("Run a geo holdout test before moving budget." if confidence == "low"
+                     else "Phase in over 4-6 weeks and monitor actual against predicted.")
+        why = c["reason"]
+        verdict = geo_verdict(run["report"]["experiments"], c["channel_id"])
+        if verdict == "disagrees":
+            confidence = "low"
+            why += " A geo holdout test disagrees with the model for this channel."
+            next_step = "Repeat the geo holdout test before moving budget."
+        elif verdict == "agrees":
+            why += " A geo holdout test is consistent with the model for this channel."
+        items.append({"title": f"{c['action']} {c['name']} by {abs(c['change']):.0%}",
+                      "why": why, "confidence": confidence, "next_step": next_step})
     best = scoring.product_scores(product_rows(Filters(), run, margin))[0]
     items.append({"title": f"Prioritise {best['name']} in campaign planning",
                   "why": f"Top product opportunity score ({best['score']}). {best['reason']}",

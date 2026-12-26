@@ -26,7 +26,7 @@ The next rupee here returns -46% at today's spend and -18% at the recommended le
 Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
 ## Increase Television by 5%
-The next rupee here returns -13% at today's spend and -16% at the recommended level, relative to other channels.
+The next rupee here returns -13% at today's spend and -16% at the recommended level, relative to other channels. A geo holdout test is consistent with the model for this channel.
 
 Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
@@ -36,9 +36,9 @@ The next rupee here returns -4% at today's spend and -17% at the recommended lev
 Confidence: medium. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
 
 ## Increase Meta Ads by 9%
-The next rupee here returns -8% at today's spend and -17% at the recommended level, relative to other channels.
+The next rupee here returns -8% at today's spend and -17% at the recommended level, relative to other channels. A geo holdout test disagrees with the model for this channel.
 
-Confidence: high. Next step: Phase in over 4-6 weeks and monitor actual against predicted.
+Confidence: low. Next step: Repeat the geo holdout test before moving budget.
 
 ## Reduce Cinema by 30%
 The next rupee here returns -65% at today's spend and -57% at the recommended level, relative to other channels.
