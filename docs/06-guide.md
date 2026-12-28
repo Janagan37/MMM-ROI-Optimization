@@ -141,6 +141,8 @@ sequenceDiagram
 
 The budget page sends its sliders to `POST /api/optimize` and is recalculated each time. The retention page reads stored results.
 
+**Renewal test planner** (on the retention page, `GET /api/retention-plan?size=N`): scores a synthetic set of 20,000 customers due for renewal, takes the `N` riskiest and splits each pair of similar risk at random into "contact" and "hold back". It shows the customers needed in each group (80% power, 5% significance), the number expected to be kept, and a CSV of the list. It needs fewer customers than hypothesis H5 estimates, because H5 assumes an average group and the planner picks high-risk customers, where the expected change is larger.
+
 ## 8. Running it
 
 ```bash

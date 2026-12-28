@@ -22,7 +22,7 @@ def run_stamp() -> tuple:
 
 async def middleware(request: Request, call_next):
     path = request.url.path
-    if request.method != "GET" or not path.startswith("/api/") or path == "/api/churn":
+    if request.method != "GET" or not path.startswith("/api/") or path in ("/api/churn", "/api/retention-plan"):
         return await call_next(request)
     try:
         stamp = await run_in_threadpool(run_stamp)

@@ -35,13 +35,13 @@ export function Tiles({ items }) {
   );
 }
 
-/** columns: [{key, label, format, num}] */
-export function Table({ columns, rows }) {
+/** columns: [{key, label, format, num}]. `all` is downloaded when only some of the rows are shown. */
+export function Table({ columns, rows, all }) {
   if (!rows?.length) return <p className="note">No data for this selection.</p>;
   const name = window.location.pathname.slice(1) || "table";
   return (
     <>
-    <button type="button" className="csv" onClick={() => downloadCsv(name, columns, rows)}>Download CSV</button>
+    <button type="button" className="csv" onClick={() => downloadCsv(name, columns, all ?? rows)}>Download CSV</button>
     <div className="tablebox">
       <table>
         <thead><tr>{columns.map((c) => <th key={c.key} className={c.num ? "r" : ""}>{c.label}</th>)}</tr></thead>

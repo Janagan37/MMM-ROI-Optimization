@@ -9,6 +9,8 @@ from ..analytics import budget, market, roi, scoring
 from ..analytics.data import Filters, NotReady, fetch, latest_run, names
 from ..config import DEFAULT_MARGIN
 from ..db import query
+from ..model.retention_plan import plan
+from ..synth.renewals import generate_renewals
 from .util import clean
 
 router = APIRouter(prefix="/api")
@@ -233,6 +235,20 @@ def churn():
     if rows.empty:
         raise NotReady("no churn results yet; run: python -m app.pipeline churn")
     return {**rows.report[0], "products": names("dim_product", "product_id")}
+
+
+@router.get("/retention-plan")
+def retention_plan(size: Annotated[int, Query(ge=100, le=20_000)] = 5000):
+    try:
+        history = query("SELECT * FROM mi.policy_renewal")
+    except psycopg.errors.UndefinedTable:
+        history = pd.DataFrame()
+    if history.empty:
+        raise NotReady("no renewal history yet; run: python -m app.pipeline churn")
+    # SYNTHETIC upcoming renewals: a fresh draw whose outcome and contact status are not yet known
+    due = generate_renewals(seed=7, n=20_000)[0].drop(columns=["renewed", "contacted"])
+    due["policy_id"] = due.policy_id.str.replace("SYN", "DUE")
+    return clean({**plan(history, due, size), "products": names("dim_product", "product_id")})
 
 
 @router.post("/optimize")
