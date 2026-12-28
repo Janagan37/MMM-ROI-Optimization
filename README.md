@@ -66,3 +66,5 @@ The model is fitted on the first 90 weeks and tested on the last 14. Channel coe
 constrained to be non-negative.
 
 Start here: [how the platform works](docs/06-guide.md) (pages, data, analysis, diagrams).
+
+Problem solving: [AS-IS to TO-BE gap](docs/research/07-as-is-to-be-gap.md), [issue tree](docs/research/08-issue-tree.md), [hypotheses](docs/research/09-hypotheses.md), [solution blueprint](docs/research/10-solution-blueprint.md).
