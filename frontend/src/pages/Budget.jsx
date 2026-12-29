@@ -10,6 +10,99 @@ function Slider({ label, value, shown, ...props }) {
   );
 }
 
+const VERDICTS = {
+  better: (r) => `Your plan is expected to earn ${crore(r.net_difference)} a year more than the recommendation.`,
+  worse: (r) => `Your plan is expected to earn ${crore(-r.net_difference)} a year less than the recommendation.`,
+  "too close to call": () => "Too close to call: the model cannot separate your plan from the recommendation.",
+  "not enough evidence": () => "Not enough evidence: some spend is outside anything in the past data.",
+};
+
+/** What makes the two plans unlike: without this, "earns more" can simply mean "spends more". */
+function differences(r, flex) {
+  const extra = r.yours.spend_lakh - r.recommended.spend_lakh;
+  const beyond = r.channels.some((c) => c.current_weekly_lakh && Math.abs(c.your_weekly_lakh / c.current_weekly_lakh - 1) > flex / 100 + 0.001);
+  return [
+    Math.abs(extra) > 0.001 * r.recommended.spend_lakh && `Your plan spends ${lakhToCrore(Math.abs(extra))} ${extra > 0 ? "more" : "less"} a year in total.`,
+    beyond && `It changes some channels by more than the ±${flex}% limit the recommendation keeps to.`,
+  ].filter(Boolean).join(" ");
+}
+
+function likelyRange(r) {
+  if (r.verdict === "better") return `Likely gain: ${crore(r.net_difference_low)} to ${crore(r.net_difference_high)}.`;
+  if (r.verdict === "worse") return `Likely shortfall: ${crore(-r.net_difference_high)} to ${crore(-r.net_difference_low)}.`;
+  return "";
+}
+
+/** The user's weekly spend per channel, judged by the same model as the recommendation. */
+function OwnPlan({ input }) {
+  const [typed, setTyped] = useState({});   // only channels the user changed; the rest stay at today's
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    const spend = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== "").map(([c, v]) => [c, Number(v)]));
+    const timer = setTimeout(() => {
+      request("compare-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, spend }) })
+        .then((r) => live && (setResult(r), setError(null)))
+        .catch((e) => live && setError(typeof e.message === "string" ? e.message : "Could not compare this plan."));
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [typed, input]);
+
+  const copy = (key) => setTyped(Object.fromEntries(result.channels.map((c) => [c.channel_id, c[key].toFixed(1)])));
+  const metrics = result && [
+    ["Yearly spend", "spend_lakh", lakhToCrore],
+    ["Extra policies", "incremental_policies", num],
+    ["Net contribution", "net", crore],
+    ["ROMI", "romi", signed],
+  ];
+  return (
+    <Card title="Try your own plan" note="Type a weekly spend in ₹ lakh. Channels you leave alone stay at today's spend. Nothing is saved.">
+      {error && <div className="error" role="alert">{error}</div>}
+      {result && (
+        <>
+          <button type="button" className="csv" onClick={() => setTyped({})}>Copy today</button>{" "}
+          <button type="button" className="csv" onClick={() => copy("recommended_weekly_lakh")}>Copy recommended</button>
+          <div className="flag" role="status">
+            <b>{VERDICTS[result.verdict](result)}</b>{" "}
+            {result.verdict === "worse" && `Most of the gap comes from ${result.biggest_gap}. `}
+            {likelyRange(result)}{" "}
+            {differences(result, Math.max(input.flex_pct, Math.abs(input.budget_pct - 100)))}{" "}
+            {result.verdict !== "worse" && "Test it in a few regions before moving the budget."}
+          </div>
+          <Table rows={result.channels} columns={[
+            { key: "name", label: "Channel" },
+            { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
+            { key: "recommended_weekly_lakh", label: "Recommended / week", num: true, format: (v) => dec(v, 1) },
+            { key: "your_weekly_lakh", label: "Your plan / week", num: true, format: (v, row) => (
+              <>
+                <input type="number" min="0" max="100000" step="1" aria-label={`Your weekly spend on ${row.name}, ₹ lakh`}
+                  value={typed[row.channel_id] ?? row.current_weekly_lakh.toFixed(1)}
+                  onChange={(e) => setTyped((t) => ({ ...t, [row.channel_id]: e.target.value }))} />
+                {row.outside && <small> ⚠ past data: {dec(row.seen_min, 0)} to {dec(row.seen_max, 0)}</small>}
+              </>
+            ) },
+          ]} />
+          <Table rows={metrics.map(([label, key, format]) => ({
+            label,
+            today: format(result.current[key]),
+            recommended: format(result.recommended[key]),
+            yours: format(result.yours[key]),
+          }))} columns={[
+            { key: "label", label: "Per year" }, { key: "today", label: "Today", num: true },
+            { key: "recommended", label: "Recommended", num: true }, { key: "yours", label: "Your plan", num: true },
+          ]} />
+          <p className="note">
+            Your plan's extra policies: likely {num(result.yours.policies_low)} to {num(result.yours.policies_high)}.
+            {result.best_for_your_budget && ` The best split of your own total (${lakhToCrore(result.best_for_your_budget.spend_lakh)}) would earn ${crore(result.best_for_your_budget.net - result.yours.net)} a year more than your split.`}
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
 export default function Budget({ meta }) {
   const [input, setInput] = useState({ budget_pct: 100, flex_pct: 30, margin: meta.default_margin });
   const [plan, setPlan] = useState(null);
@@ -59,6 +152,7 @@ export default function Budget({ meta }) {
               { key: "reason", label: "Why" },
             ]} />
           </Card>
+          <OwnPlan input={input} />
           <Card title="Budget scenarios: expected incremental policies per year" note="Each scenario is optimised within the channel limit. Ranges reflect model uncertainty only, not market change.">
             <Lines data={plan.scenarios.map((s) => ({ ...s, budget: `${s.budget_pct}%` }))} x="budget" series={[
               { key: "incremental_policies", name: "Expected", color: "var(--s1)" },

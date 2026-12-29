@@ -256,6 +256,15 @@ def optimize_budget(req: PlanRequest):
     return clean(budget.plan(latest_run(), req.budget_pct, req.flex_pct, req.margin))
 
 
+class ComparisonRequest(PlanRequest):
+    spend: dict[str, Annotated[float, Field(ge=0, le=100_000, allow_inf_nan=False)]]
+
+
+@router.post("/compare-plan")
+def compare_plan(req: ComparisonRequest):
+    return clean(budget.compare(latest_run(), req.spend, req.budget_pct, req.flex_pct, req.margin))
+
+
 @router.get("/model")
 def model_report():
     run = latest_run()

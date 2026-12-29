@@ -29,7 +29,7 @@ All results in the demo come from synthetic data. They are not Star Health's rea
 |---|---|---|
 | Split by contribution, not policy count | Built | Contribution uses one assumed margin |
 | Total budget, one change limit for all channels, budget from 70% to 130% | Built | |
-| Current, recommended and user's own plan side by side | Partly | User's own plan is designed, not built |
+| Current, recommended and user's own plan side by side | Built | For channels |
 | Minimum and maximum per channel, region and product limits | Missing | |
 | Low-confidence channels limited in the optimizer | Missing | Confidence is shown on recommendations today |
 

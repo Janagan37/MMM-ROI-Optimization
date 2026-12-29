@@ -141,6 +141,8 @@ sequenceDiagram
 
 The budget page sends its sliders to `POST /api/optimize` and is recalculated each time. The retention page reads stored results.
 
+**Try your own plan** (on the budget page, `POST /api/compare-plan`): type a weekly spend per channel and see it beside today and the recommendation, judged by the same model. The verdict is "better" or "worse" only when the difference holds across the model's resampled curves, "too close to call" otherwise, and "not enough evidence" when a spend is above or below anything in the past data. When your total differs from the recommendation, it also shows what the best split of your own total would earn.
+
 **Renewal test planner** (on the retention page, `GET /api/retention-plan?size=N`): scores a synthetic set of 20,000 customers due for renewal, takes the `N` riskiest and splits each pair of similar risk at random into "contact" and "hold back". It shows the customers needed in each group (80% power, 5% significance), the number expected to be kept, and a CSV of the list. It needs fewer customers than hypothesis H5 estimates, because H5 assumes an average group and the planner picks high-risk customers, where the expected change is larger.
 
 ## 8. Running it
