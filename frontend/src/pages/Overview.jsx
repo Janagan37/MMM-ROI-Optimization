@@ -24,7 +24,7 @@ export default function Overview({ query, meta }) {
               </Card>
               <Card title="Average weekly policies by driver" note="Date and region filters apply to this chart. Negative bars pull sales down.">
                 <Bars data={bars} label="name" value="policies" name="Policies per week" />
-                <Table columns={[{ key: "name", label: "Driver" }, { key: "policies", label: "Policies per week", num: true, format: num }]} rows={bars} />
+                <Table fold columns={[{ key: "name", label: "Driver" }, { key: "policies", label: "Policies per week", num: true, format: num }]} rows={bars} />
               </Card>
             </>
           );

@@ -96,7 +96,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <header>
-        <b>Marketing Intelligence</b>
+        <b>Marketing ROI and Budget Planner</b>
         <span className="sample">Synthetic data, not Star Health figures</span>
         <Link className="button" to="/overview">Open dashboard</Link>
       </header>

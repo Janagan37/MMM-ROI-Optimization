@@ -4,12 +4,16 @@ import {
 } from "recharts";
 import { compact, monthLabel, num } from "../format.js";
 
-const axis = { tick: { fill: "var(--muted)", fontSize: 12 }, tickLine: false, stroke: "var(--grid)" };
+const axis = { tick: { fill: "var(--muted)", fontSize: 14 }, tickLine: false, stroke: "var(--grid)" };
 const tip = {
   contentStyle: { background: "var(--surface)", border: "1px solid var(--grid)", borderRadius: 8 },
   labelStyle: { color: "var(--text)" }, itemStyle: { color: "var(--text)" },
 };
 const legend = <Legend itemSorter={null} verticalAlign="top" height={36} iconType="circle" formatter={(v) => <span style={{ color: "var(--muted)" }}>{v}</span>} />;
+
+/** Room for category names: narrower on a phone so the bars keep some space. */
+const narrow = () => window.innerWidth < 600;
+const labelWidth = () => (narrow() ? 130 : 180);
 
 /** series: [{key, name, color, dashed}] */
 export function Lines({ data, x, series, height = 280, format = num }) {
@@ -68,7 +72,7 @@ export function Multiples({ items, data, x, height = 160, format = num, shared, 
               <Tooltip {...tip} formatter={(v) => format(v)} labelFormatter={monthLabel} />
               {shared && <ReferenceLine y={0} stroke="var(--muted)" />}
               {mark && <ReferenceLine x={mark.x} stroke="var(--muted)" strokeDasharray="4 4"
-                label={{ value: mark.label, position: "top", fill: "var(--muted)", fontSize: 11 }} />}
+                label={{ value: mark.label, position: "top", fill: "var(--muted)", fontSize: 13 }} />}
               <Area dataKey={item.key} name={item.name} stroke="var(--s1)" strokeWidth={2} fill="var(--s1)"
                 fillOpacity={0.16} dot={false} isAnimationActive={false} />
             </AreaChart>
@@ -83,16 +87,18 @@ export function Multiples({ items, data, x, height = 160, format = num, shared, 
 export function Bars({ data, label, value, color = "var(--s1)", format = num, name }) {
   const rows = [...data].sort((a, b) => b[value] - a[value]);
   return (
-    <ResponsiveContainer width="100%" height={Math.max(160, rows.length * 34 + 40)}>
+    <ResponsiveContainer width="100%" height={Math.max(180, rows.length * (narrow() ? 76 : 44) + 40)}>
       <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 64 }}>
         <CartesianGrid stroke="var(--grid)" horizontal={false} />
-        <XAxis type="number" {...axis} tickFormatter={format === num ? compact : format} />
-        <YAxis type="category" dataKey={label} width={170} {...axis} />
+        {/* extra room left of zero, so a negative bar's value does not sit on the category names */}
+        <XAxis type="number" {...axis} tickFormatter={format === num ? compact : format}
+          domain={[(min) => (min < 0 ? min * (narrow() ? 4 : 2) : 0), "auto"]} />
+        <YAxis type="category" dataKey={label} width={labelWidth()} {...axis} />
         <Tooltip {...tip} cursor={{ fill: "var(--grid)", opacity: 0.4 }} formatter={(v) => format(v)} />
         {rows.some((r) => r[value] < 0) && <ReferenceLine x={0} stroke="var(--muted)" />}
         <Bar dataKey={value} name={name ?? value} radius={[0, 4, 4, 0]} barSize={18} isAnimationActive={false}>
           {rows.map((row, i) => <Cell key={i} fill={typeof color === "function" ? color(row) : color} />)}
-          <LabelList dataKey={value} position="right" formatter={format} fill="var(--text)" fontSize={12} />
+          <LabelList dataKey={value} position="right" formatter={format} fill="var(--text)" fontSize={14} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -103,16 +109,16 @@ export function Bars({ data, label, value, color = "var(--s1)", format = num, na
 export function Pairs({ data, x, series, format = num }) {
   const rows = [...data].sort((a, b) => b[series[0].key] - a[series[0].key]);
   return (
-    <ResponsiveContainer width="100%" height={rows.length * 46 + 60}>
+    <ResponsiveContainer width="100%" height={rows.length * 52 + 60}>
       <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 48 }} barGap={2}>
         <CartesianGrid stroke="var(--grid)" horizontal={false} />
         <XAxis type="number" {...axis} tickFormatter={compact} />
-        <YAxis type="category" dataKey={x} width={140} {...axis} />
+        <YAxis type="category" dataKey={x} width={labelWidth()} {...axis} />
         <Tooltip {...tip} cursor={{ fill: "var(--grid)", opacity: 0.4 }} formatter={(v) => format(v)} />
         {legend}
         {series.map((s) => (
           <Bar key={s.key} dataKey={s.key} name={s.name} fill={s.color} radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
-            <LabelList dataKey={s.key} position="right" formatter={format} fill="var(--muted)" fontSize={11} />
+            <LabelList dataKey={s.key} position="right" formatter={format} fill="var(--text)" fontSize={13} />
           </Bar>
         ))}
       </BarChart>

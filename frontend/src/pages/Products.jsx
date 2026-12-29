@@ -22,10 +22,10 @@ export default function Products({ query, meta }) {
             </Card>
             <Card title="Product opportunity score" note={`Weights: ${Object.entries(d.weights).map(([k, w]) => `${k.replaceAll("_", " ")} ${w * 100}%`).join(", ")}.`}>
               <Bars data={d.scores} label="name" value="score" name="Score (0-100)" />
-              <Table rows={d.scores.map((s) => ({ ...s, ...s.components }))} columns={[
+              <Table fold rows={d.scores.map((s) => ({ ...s, ...s.components }))} columns={[
                 { key: "name", label: "Product" }, { key: "score", label: "Score", num: true },
                 ...Object.keys(d.weights).map((k) => ({ key: k, label: k.replaceAll("_", " "), num: true, format: num })),
-                { key: "reason", label: "Why" },
+                { key: "reason", label: "Why", wide: true },
               ]} />
               <ul className="note">{Object.keys(d.weights).map((k) => <li key={k}><b>{k.replaceAll("_", " ")}</b>: {d.anchors[k]}</li>)}</ul>
             </Card>

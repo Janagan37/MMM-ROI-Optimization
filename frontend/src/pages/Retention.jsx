@@ -59,7 +59,7 @@ export default function Retention() {
               <Card title="What changes the chance of leaving" note="Percentage points, holding everything else the same. Red raises the risk, blue lowers it. On real data this shows association, not proof of cause.">
                 <Bars data={r.drivers} label="driver" value="effect" name="Change in chance of leaving" format={points}
                   color={(d) => (d.effect > 0 ? "var(--s8)" : "var(--s1)")} />
-                <Table rows={r.drivers} columns={[
+                <Table fold rows={r.drivers} columns={[
                   { key: "driver", label: "Driver" },
                   { key: "effect", label: "Model estimate", num: true, format: points },
                   { key: "true_effect", label: "Value built into the data", num: true, format: points },
@@ -67,7 +67,7 @@ export default function Retention() {
               </Card>
               <Card title="Customers each action would keep" note="Model estimates, one action at a time. They overlap, so do not add them up. Costs are not included, and each action should be tested on a group first.">
                 <Bars data={r.actions} label="action" value="customers_kept" name="Customers kept" />
-                <Table rows={r.actions} columns={[
+                <Table fold rows={r.actions} columns={[
                   { key: "action", label: "Action" },
                   { key: "customers_kept", label: "Customers kept", num: true, format: num },
                   { key: "share_of_leavers", label: "Share of leavers", num: true, format: share },

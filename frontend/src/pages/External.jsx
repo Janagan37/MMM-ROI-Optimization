@@ -1,8 +1,53 @@
+import { useState } from "react";
 import { Card, Load, Page, Table } from "../components/ui.jsx";
 import { Lines, Multiples } from "../components/charts.jsx";
-import { num, pivot, wholeMonths } from "../format.js";
+import { dec, num, pivot, signed, wholeMonths } from "../format.js";
 
 const COMPONENTS = ["tax season", "festivals", "price and GST", "competitors", "seasonality"];
+
+/** The season's average week against an ordinary one, in words. */
+function compare(row, other, name) {
+  const change = (key) => (other[key] ? signed(row[key] / other[key] - 1) : "n/a");
+  const rate = (v) => (v === null ? "none" : num(v));
+  return `${row.season}: ${name} sold ${num(row.policies)} policies a week (${change("policies")} against other weeks) `
+    + `on ${change("spend_lakh")} spend. Each ₹1 lakh went with ${rate(row.extra_per_lakh)} extra policies, against ${rate(other.extra_per_lakh)}.`;
+}
+
+/** How one policy did when it was advertised in each season. */
+export function SeasonReport({ query, products, product: fixed }) {
+  const [chosen, setProduct] = useState(products[0]?.id);
+  const product = fixed ?? chosen;
+  const name = products.find((p) => p.id === product)?.name ?? product;
+  return (
+    <Card title={fixed ? "By season" : "How each policy did by season"} note="Sales and spend are as recorded, per average week; a higher figure in a season does not prove the season or the advertising caused it. Extra policies are the model's estimate for each channel, shared among policies by spend, so the model cannot yet say one policy responds to advertising better than another. They include carry-over from earlier weeks.">
+      {!fixed && (
+        <label className="inline">Policy
+          <select value={product} onChange={(e) => setProduct(e.target.value)}>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      )}
+      <Load path={`season-report?${query}${query ? "&" : ""}product=${product}`}>
+        {({ seasons }) => {
+          const other = seasons.find((r) => r.season === "Other weeks");
+          return (
+            <>
+              {other && <ul>{seasons.filter((r) => r !== other).map((r) => <li key={r.season}>{compare(r, other, name)}</li>)}</ul>}
+              <Table rows={seasons} columns={[
+                { key: "season", label: "Season" },
+                { key: "weeks", label: "Weeks", num: true },
+                { key: "spend_lakh", label: "Spend / week (₹ lakh)", num: true, format: (v) => dec(v, 1) },
+                { key: "policies", label: "Policies sold / week", num: true, format: num },
+                { key: "extra_policies", label: "Extra from marketing / week", num: true, format: num },
+                { key: "extra_per_lakh", label: "Extra per ₹1 lakh", num: true, format: num },
+              ]} />
+            </>
+          );
+        }}
+      </Load>
+    </Card>
+  );
+}
 
 export default function External({ query, meta }) {
   const items = COMPONENTS.map((c) => ({ key: c, name: c[0].toUpperCase() + c.slice(1) }));
@@ -16,6 +61,7 @@ export default function External({ query, meta }) {
             <Card title="Policies per month attributed to non-marketing factors" note="Each panel uses the same scale. Above zero adds sales, below zero removes them. Incomplete first and last months are left out.">
               <Multiples items={items} data={pivot(wholeMonths(d.monthly, meta), "month", "component", "policies")} x="month" shared />
             </Card>
+            <SeasonReport query={query} products={meta.products} />
             <Card title="Estimated influence">
               <Table rows={d.factors} columns={[
                 { key: "factor", label: "Factor" }, { key: "weekly_policies", label: "Policies per week", num: true, format: num }, { key: "note", label: "Reading" },

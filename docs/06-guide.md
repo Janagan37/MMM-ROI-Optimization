@@ -111,7 +111,9 @@ Filters (dates, region, product, channel, campaign) are sent to the API, which a
 | Marketing channels `/channels` | What does each channel do and cost? | Marketing facts, curves | Funnel table, channel score, response curves | See which channels are near their limit |
 | ROI and contribution `/roi` | What paid off? | Contributions, unit economics, geo tests | ROMI with range, next-rupee return, by campaign and region | Find losers and winners |
 | Competitor intelligence `/competitors` | What are other insurers doing? | Public facts only | Listed with source link, date and verification status; no modelling | Context; verify before quoting |
-| External factors `/external` | What moved sales besides ads? | Model breakdown, external indicators | Each factor's share of policies; GST effect is indicative | Avoid crediting ads for season or tax |
+| Policy history `/policy` (search box at the top of every page) | What has happened to this one policy? | Sales, spend, renewals, product list | Totals, monthly timeline with seasons and GST, promotions by quarter and channel, regions, renewals. Covers the data only, Dec 2023 to Dec 2026 | Review one policy before planning its promotion |
+| Settings `/settings` (profile and help included) | Who am I, how should it look, what do the words mean? | This browser only | Name and role shown in the top bar; text size; starting values for the budget sliders; word list. There is no sign-in or user account | Set up the screen for yourself |
+| External factors `/external` | What moved sales besides ads, and how did each policy do in each season? | Model breakdown, external indicators | Each factor's share of policies; GST effect is indicative. The season report shows one policy's average week in tax season, festival weeks and other weeks; extra policies are shared by spend, not measured per policy | Avoid crediting ads for season or tax |
 | Social and search `/trends` | What do people search and complain about? | Keywords, posts | Year-on-year keyword growth; word-list sentiment; theme matching | Spot service and product issues |
 | Customer retention `/retention` | Who leaves, and what would keep them? | Renewals | Logistic regression; change in leaving chance per driver; action estimates | Test actions on a random group |
 | Budget optimization `/budget` | Where should money go? | Curves and uncertainty samples | Optimizer with your budget, limit and margin; 70% to 130% scenarios | Plan, then phase in |
@@ -155,3 +157,7 @@ cd .. && scripts/dev.sh               # API on 8000, dashboard on 5173
 
 ## 9. To use it for real
 Replace the generators with real extracts in the same columns, set the true contribution margin, retrain, repeat the checks, and run geo tests before moving budget. Related: [data](03-data.md), [model](04-model.md), [architecture notes](02-architecture.md).
+
+## One-file summary to share
+
+`cd backend && .venv/bin/python -m app.summary` writes `docs/reports/summary_dashboard.html`. It opens in any browser without the app running. It is a snapshot, so run it again after the data or model changes.

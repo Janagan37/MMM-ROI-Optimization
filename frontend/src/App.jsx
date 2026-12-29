@@ -1,6 +1,7 @@
-import { useEffect } from "react";
-import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
 import { useApi } from "./api.js";
+import { Filters, Loading } from "./components/ui.jsx";
 import Landing from "./pages/Landing.jsx";
 import Overview from "./pages/Overview.jsx";
 import Products from "./pages/Products.jsx";
@@ -12,6 +13,8 @@ import Trends from "./pages/Trends.jsx";
 import Budget from "./pages/Budget.jsx";
 import Recommendations from "./pages/Recommendations.jsx";
 import Retention from "./pages/Retention.jsx";
+import Policy, { PolicySearch } from "./pages/Policy.jsx";
+import { Settings, initials, savePreferences, usePreferences } from "./pages/Account.jsx";
 import Validation from "./pages/Validation.jsx";
 
 // [path, label, component, filters that apply to the page], grouped as they appear in the menu
@@ -35,6 +38,51 @@ const GROUPS = [
   ]],
 ];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
+const TITLES = { "/policy": "Policy history", "/settings": "Settings" };
+
+const MenuIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+);
+
+function ToTop() {
+  const [far, setFar] = useState(false);
+  useEffect(() => {
+    const check = () => setFar(window.scrollY > 600);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  return far && <button type="button" className="totop" onClick={() => window.scrollTo({ top: 0 })}>Back to top</button>;
+}
+
+/** Search and the way to your profile, on every dashboard page. */
+function TopBar({ meta }) {
+  const { pathname, search } = useLocation();
+  const { name, role, navHidden } = usePreferences();
+  return (
+    <header className="topbar">
+      <button type="button" className="sidetoggle" aria-expanded={!navHidden} aria-controls="sidebar"
+        aria-label={navHidden ? "Show menu" : "Hide menu"} title={navHidden ? "Show menu" : "Hide menu"}
+        onClick={() => savePreferences({ navHidden: !navHidden })}><MenuIcon /></button>
+      {meta ? <PolicySearch key={pathname + search} products={meta.products} /> : <span />}
+      <Link className="userlink" to="/settings" aria-label={name ? `Settings for ${name}` : "Settings and profile"}>
+        <span className="avatar" aria-hidden="true">{initials(name) || "?"}</span>
+        <span>{name || "Your profile"}{role && <small>{role}</small>}</span>
+      </Link>
+    </header>
+  );
+}
+
+const monthName = (m) => new Date(`${m}-01T00:00:00`).toLocaleString("en-GB", { month: "short", year: "numeric" });
+const lastDay = (m) => `${m}-${new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()}`;
+function monthsBetween(first, last) {
+  const months = [];
+  for (let y = +first.slice(0, 4), m = +first.slice(5, 7); `${y}-${String(m).padStart(2, "0")}` <= last.slice(0, 7); m === 12 ? (y++, m = 1) : m++) {
+    months.push(`${y}-${String(m).padStart(2, "0")}`);
+  }
+  return months;
+}
 
 function FilterBar({ meta, allowed }) {
   const [params, setParams] = useSearchParams();
@@ -45,10 +93,10 @@ function FilterBar({ meta, allowed }) {
     if (key === "channel" || key === "product") next.delete("campaign");
     setParams(next, { replace: true });
   };
-  const select = (key, label, options) => allowed.includes(key) && (
+  const select = (key, label, all, options) => allowed.includes(key) && (
     <label key={key}>{label}
-      <select value={params.get(key) ?? ""} onChange={(e) => set(key, e.target.value)}>
-        <option value="">All</option>
+      <select className={params.has(key) ? "chosen" : undefined} value={params.get(key) ?? ""} onChange={(e) => set(key, e.target.value)}>
+        <option value="">{all}</option>
         {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </select>
     </label>
@@ -59,16 +107,30 @@ function FilterBar({ meta, allowed }) {
     .map((c) => ({ id: c.id, name: c.id }));
   return (
     <div className="filters">
-      {["start", "end"].filter((k) => allowed.includes(k)).map((k) => (
-        <label key={k}>{k === "start" ? "From" : "To"}
-          <input type="date" min={meta.date_min} max={meta.date_max} value={params.get(k) ?? ""} onChange={(e) => set(k, e.target.value)} />
-        </label>
-      ))}
-      {select("product", "Product", meta.products)}
-      {select("channel", "Channel", meta.channels)}
-      {select("region", "Region", meta.regions)}
-      {select("campaign", "Campaign", campaigns)}
-      {[...params.keys()].length > 0 && <button type="button" onClick={() => setParams({}, { replace: true })}>Clear</button>}
+      {["start", "end"].filter((k) => allowed.includes(k)).map((k) => {
+        const from = k === "start";
+        const other = params.get(from ? "end" : "start")?.slice(0, 7);
+        return (
+          <label key={k}>{from ? "From" : "To"}
+            <select className={params.has(k) ? "chosen" : undefined} value={params.get(k)?.slice(0, 7) ?? ""}
+              onChange={(e) => set(k, e.target.value && (from ? `${e.target.value}-01` : lastDay(e.target.value)))}>
+              <option value="">{from ? "First month" : "Latest month"}</option>
+              {monthsBetween(meta.date_min, meta.date_max).map((m) => (
+                <option key={m} value={m} disabled={!!other && (from ? m > other : m < other)}>{monthName(m)}</option>
+              ))}
+            </select>
+          </label>
+        );
+      })}
+      {select("product", "Product", "All products", meta.products)}
+      {select("channel", "Channel", "All channels", meta.channels)}
+      {select("region", "Region", "All regions", meta.regions)}
+      {select("campaign", "Campaign", "All campaigns", campaigns)}
+      {allowed.some((k) => params.has(k)) && <button type="button" onClick={() => {
+        const next = new URLSearchParams(params);
+        allowed.forEach((k) => next.delete(k));
+        setParams(next, { replace: true });
+      }}>Clear filters</button>}
     </div>
   );
 }
@@ -77,56 +139,81 @@ function Screen({ Component, allowed, meta }) {
   const [params] = useSearchParams();
   const query = new URLSearchParams([...params].filter(([k]) => allowed.includes(k))).toString();
   return (
-    <>
-      <FilterBar meta={meta} allowed={allowed} />
+    <Filters.Provider value={<FilterBar meta={meta} allowed={allowed} />}>
       <Component meta={meta} query={query} />
-    </>
+    </Filters.Provider>
   );
 }
 
 function Dashboard() {
   const { data: meta, error } = useApi("meta");
   const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const { navHidden } = usePreferences();
+  const [openOn, setOpenOn] = useState(null);   // the small-screen menu closes itself on a new page
+  const open = openOn === pathname;
   return (
-    <div className="shell">
+    <div className={navHidden ? "shell collapsed" : "shell"}>
       <a className="skip" href="#content">Skip to content</a>
-      <nav aria-label="Dashboard">
-        <Link className="brand" to="/">Marketing Intelligence<small>Star Health prototype</small></Link>
-        {GROUPS.map(([group, pages]) => (
-          <div className="group" key={group}>
-            <span>{group}</span>
-            {pages.map(([path, label]) => (
-              <NavLink key={path} to={{ pathname: path, search: params.toString() }} end>{label}</NavLink>
-            ))}
+      <nav id="sidebar" aria-label="Dashboard">
+        <Link className="brand" to="/">Marketing ROI and Budget Planner<small>Star Health prototype</small></Link>
+        <button type="button" className="menubutton" aria-expanded={open} aria-controls="menu"
+          onClick={() => setOpenOn(open ? null : pathname)}><MenuIcon />{open ? "Close" : "Menu"}</button>
+        <div id="menu" className={open ? "menu open" : "menu"}>
+          {GROUPS.map(([group, pages]) => (
+            <div className="group" key={group}>
+              <span>{group}</span>
+              {pages.map(([path, label]) => (
+                <NavLink key={path} to={{ pathname: path, search: params.toString() }} end>{label}</NavLink>
+              ))}
+            </div>
+          ))}
+          <div className="group bottom">
+            <NavLink to="/settings">Settings</NavLink>
           </div>
-        ))}
+        </div>
       </nav>
+      <div className="column">
+      <TopBar meta={meta} />
       <main id="content">
         <div className="flag">
           <strong>Synthetic data.</strong> Sales, spend, ROI and sentiment here are generated for method testing.
           None of it is Star Health data. Only the competitor page holds public information.
         </div>
         {error && <div className="error" role="alert">{error}</div>}
-        {!error && !meta && <p className="note loading">Loading…</p>}
+        {!error && !meta && <Loading />}
         {meta && (
           <Routes>
             {PAGES.map(([path, , Component, allowed]) => (
               <Route key={path} path={path} element={<Screen Component={Component} allowed={allowed} meta={meta} />} />
             ))}
+            <Route path="/policy" element={<Screen Component={Policy} allowed={["region"]} meta={meta} />} />
+            <Route path="/settings" element={<Settings meta={meta} />} />
+            <Route path="/profile" element={<Navigate to="/settings" replace />} />
+            <Route path="/help" element={<Navigate to="/settings#help" replace />} />
             <Route path="*" element={<p>Page not found. <Link to="/overview">Go to the overview</Link>.</p>} />
           </Routes>
         )}
       </main>
+      <footer className="foot">
+        <span>Marketing ROI and Budget Planner · Prototype on synthetic data</span>
+        <Link to="/settings#help">What do ROMI, incremental and CAC mean?</Link>
+      </footer>
+      <ToTop />
+      </div>
     </div>
   );
 }
 
 export default function App() {
   const { pathname } = useLocation();
+  const { textSize } = usePreferences();
+  useEffect(() => { document.documentElement.style.fontSize = textSize; }, [textSize]);
   useEffect(() => {
     window.scrollTo(0, 0);
     const page = PAGES.find(([path]) => path === pathname);
-    document.title = page ? `${page[1]} · Marketing Intelligence` : "Marketing Intelligence & ROI Platform";
+    const title = TITLES[pathname] ?? page?.[1];
+    document.title = title ? `${title} · Marketing ROI and Budget Planner` : "Marketing ROI and Budget Planner";
   }, [pathname]);
   return (
     <Routes>

@@ -27,7 +27,7 @@ export default function Trends({ query, meta }) {
             <Keywords data={d.keywords} growth={d.keyword_growth} />
             <Card title="Customer concerns" note="Net sentiment runs from -1 (all negative) to +1 (all positive). High-volume negative themes point to product or service opportunities.">
               <Bars data={d.themes} label="themes" value="posts" name="Posts" />
-              <Table rows={d.themes} columns={[
+              <Table fold rows={d.themes} columns={[
                 { key: "themes", label: "Theme" }, { key: "posts", label: "Posts", num: true, format: num },
                 { key: "net_sentiment", label: "Net sentiment", num: true, format: dec },
                 { key: "negative_share", label: "Negative share", num: true, format: pct },
@@ -46,7 +46,7 @@ export default function Trends({ query, meta }) {
             </div>
             <Card title="Recent sample posts">
               <Table rows={d.sample_posts} columns={[
-                { key: "posted", label: "Date" }, { key: "source", label: "Source" }, { key: "insurer", label: "Insurer" }, { key: "body", label: "Post" },
+                { key: "posted", label: "Date" }, { key: "source", label: "Source" }, { key: "insurer", label: "Insurer" }, { key: "body", label: "Post", wide: true },
                 { key: "sentiment", label: "Tone", format: (v) => (v > 0 ? "Positive" : v < 0 ? "Negative" : "Neutral") },
               ]} />
             </Card>

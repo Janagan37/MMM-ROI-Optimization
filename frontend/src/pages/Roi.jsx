@@ -11,7 +11,7 @@ export default function Roi({ query, meta }) {
             <Card title="Return by channel" note={`Contribution margin ${(d.margin * 100).toFixed(0)}% before commission. The range is a 90% bootstrap interval. "Next ₹" is the return on a little extra spend at today's level.`}>
               <Bars data={d.channels} label="name" value="romi" name="ROMI" format={signed}
                 color={(r) => (r.romi < 0 ? "var(--s8)" : "var(--s1)")} />
-              <Table rows={d.channels} columns={[
+              <Table fold rows={d.channels} columns={[
                 { key: "name", label: "Channel" },
                 { key: "spend_lakh", label: "Spend", num: true, format: lakhToCrore },
                 { key: "incremental_policies", label: "Incremental policies", num: true, format: num },

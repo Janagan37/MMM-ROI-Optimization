@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { request } from "../api.js";
 import { Card, Page, Table, Tiles } from "../components/ui.jsx";
+import { usePreferences } from "./Account.jsx";
 import { Lines, Pairs } from "../components/charts.jsx";
 import { crore, dec, lakhToCrore, num, pct, signed } from "../format.js";
 
 function Slider({ label, value, shown, ...props }) {
   return (
-    <label>{label}<b>{shown}</b><input type="range" value={value} {...props} /></label>
+    <label>{label}<b>{shown}</b><input type="range" value={value} aria-valuetext={shown} {...props} /></label>
   );
 }
 
@@ -62,8 +63,10 @@ function OwnPlan({ input }) {
       {error && <div className="error" role="alert">{error}</div>}
       {result && (
         <>
-          <button type="button" className="csv" onClick={() => setTyped({})}>Copy today</button>{" "}
-          <button type="button" className="csv" onClick={() => copy("recommended_weekly_lakh")}>Copy recommended</button>
+          <div className="tableactions">
+            <button type="button" onClick={() => setTyped({})}>Copy today</button>
+            <button type="button" onClick={() => copy("recommended_weekly_lakh")}>Copy recommended</button>
+          </div>
           <div className="flag" role="status">
             <b>{VERDICTS[result.verdict](result)}</b>{" "}
             {result.verdict === "worse" && `Most of the gap comes from ${result.biggest_gap}. `}
@@ -75,7 +78,7 @@ function OwnPlan({ input }) {
             { key: "name", label: "Channel" },
             { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
             { key: "recommended_weekly_lakh", label: "Recommended / week", num: true, format: (v) => dec(v, 1) },
-            { key: "your_weekly_lakh", label: "Your plan / week", num: true, format: (v, row) => (
+            { key: "your_weekly_lakh", label: "Your plan / week", num: true, sortable: false, format: (v, row) => (
               <>
                 <input type="number" min="0" max="100000" step="1" aria-label={`Your weekly spend on ${row.name}, ₹ lakh`}
                   value={typed[row.channel_id] ?? row.current_weekly_lakh.toFixed(1)}
@@ -84,7 +87,7 @@ function OwnPlan({ input }) {
               </>
             ) },
           ]} />
-          <Table rows={metrics.map(([label, key, format]) => ({
+          <Table sortable={false} rows={metrics.map(([label, key, format]) => ({
             label,
             today: format(result.current[key]),
             recommended: format(result.recommended[key]),
@@ -104,7 +107,8 @@ function OwnPlan({ input }) {
 }
 
 export default function Budget({ meta }) {
-  const [input, setInput] = useState({ budget_pct: 100, flex_pct: 30, margin: meta.default_margin });
+  const prefs = usePreferences();
+  const [input, setInput] = useState({ budget_pct: 100, flex_pct: prefs.flex, margin: Number(prefs.margin) || meta.default_margin });
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState(null);
 
@@ -149,7 +153,7 @@ export default function Budget({ meta }) {
               { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
               { key: "recommended_weekly_lakh", label: "Recommended / week", num: true, format: (v) => dec(v, 1) },
               { key: "change", label: "Change", num: true, format: signed },
-              { key: "reason", label: "Why" },
+              { key: "reason", label: "Why", wide: true },
             ]} />
           </Card>
           <OwnPlan input={input} />
@@ -159,7 +163,7 @@ export default function Budget({ meta }) {
               { key: "policies_low", name: "Low", color: "var(--s2)", dashed: true },
               { key: "policies_high", name: "High", color: "var(--s3)", dashed: true },
             ]} />
-            <Table rows={plan.scenarios} columns={[
+            <Table fold rows={plan.scenarios} columns={[
               { key: "budget_pct", label: "Budget", format: (v) => `${v}%` },
               { key: "spend_lakh", label: "Yearly spend", num: true, format: lakhToCrore },
               { key: "incremental_policies", label: "Incremental policies", num: true, format: num },

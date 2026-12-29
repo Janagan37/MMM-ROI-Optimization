@@ -8,12 +8,61 @@ figures are synthetic**; only the competitor page holds public information.
 Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+ and PostgreSQL server binaries
 (`PG_BIN` if not in `/usr/lib/postgresql/18/bin`). No sudo: the database is private to this folder.
 
+### First-time setup (run once)
+
 ```bash
-scripts/setup.sh   # once: dependencies, database, synthetic data, model, reports
-scripts/dev.sh     # API on :8000, dashboard on http://localhost:5173
+scripts/setup.sh
 ```
 
-Tests (after setup): `cd backend && .venv/bin/pytest`
+This installs the backend and frontend dependencies, starts the database, creates the synthetic data,
+trains the model and writes the reports.
+
+To use your own PostgreSQL server instead of the private one, copy `.env.example` to `backend/.env`
+and fill in the `DB_*` values before running setup. Do not commit that file.
+
+### Run both together
+
+```bash
+scripts/dev.sh
+```
+
+Dashboard: http://localhost:5173. API: http://localhost:8000. Press Ctrl+C to stop both.
+
+### Or run them separately
+
+Run these from the project folder.
+
+1. Database (skip if you use your own server):
+
+```bash
+scripts/db.sh start
+```
+
+2. Backend, in one terminal:
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+Check it at http://localhost:8000/health. API pages are listed at http://localhost:8000/docs.
+
+3. Frontend, in a second terminal:
+
+```bash
+cd frontend && npm run dev
+```
+
+Open http://localhost:5173. The dashboard needs the backend running.
+
+### If something fails
+
+| Problem | Fix |
+|---|---|
+| "Database unavailable" | `scripts/db.sh start` |
+| "Run: python -m app.pipeline ..." | `cd backend && .venv/bin/python -m app.pipeline all` |
+| Port 5173 or 8000 already in use | Stop the other copy of the dashboard or API first |
+
+Tests (after setup, database running): `cd backend && .venv/bin/pytest`
 
 Documents: [requirements](docs/01-business-requirements.md), [architecture](docs/02-architecture.md),
 [data](docs/03-data.md), [model](docs/04-model.md), [deployment](docs/05-deployment.md),

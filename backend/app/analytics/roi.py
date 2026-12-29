@@ -80,3 +80,69 @@ def current_spend(run: dict) -> dict:
     cut = mk.week_start.max() - pd.Timedelta(weeks=51)
     total = mk[mk.week_start >= cut].groupby("channel_id").spend_lakh.sum() / 52
     return {c["channel_id"]: float(total.get(c["channel_id"], 0)) for c in run["curves"]}
+
+
+def season_report(sales, marketing, contribution, external) -> list[dict]:
+    """One product's average week in tax season, in festival weeks and otherwise.
+
+    What was spent and sold is as recorded. Extra policies are the model's channel effect shared
+    out by spend, and include carry-over from earlier weeks' advertising.
+    """
+    flags = external.groupby("week_start")[["tax_season", "festival"]].max()
+    season = pd.Series("Other weeks", index=flags.index)
+    season[flags.tax_season == 1] = "Tax season (Jan-Mar)"
+    season[flags.festival == 1] = "Festival weeks"
+
+    def weekly(frame, column):
+        return frame.groupby("week_start")[column].sum().reindex(flags.index, fill_value=0)
+
+    spend = weekly(marketing, "spend_lakh")
+    sold = weekly(sales, "policies_issued")
+    extra = weekly(contribution, "incremental_policies")
+
+    rows = []
+    for name in ("Tax season (Jan-Mar)", "Festival weeks", "Other weeks"):
+        pick = season == name
+        if not pick.any():
+            continue
+        total = float(spend[pick].sum())
+        rows.append({
+            "season": name, "weeks": int(pick.sum()),
+            "spend_lakh": float(spend[pick].mean()), "policies": float(sold[pick].mean()),
+            "extra_policies": float(extra[pick].mean()),
+            "extra_per_lakh": float(extra[pick].sum()) / total if total else None,
+        })
+    return rows
+
+
+def policy_timeline(sales, marketing, contribution, external) -> dict:
+    """One product month by month, and each quarter's promotion by channel."""
+    if sales.empty:
+        return {"monthly": [], "promotions": []}
+    month = lambda frame: frame.week_start.dt.to_period("M").astype(str)
+    quarter = lambda frame: frame.week_start.dt.to_period("Q").astype(str).str.replace("Q", " Q")
+
+    flags = external.groupby("week_start")[["tax_season", "festival", "gst_exempt"]].max().reset_index()
+    first_exempt = flags.week_start[flags.gst_exempt == 1].min()
+    events = {}
+    for name, group in flags.groupby(month(flags)):
+        found = [("Tax season", group.tax_season.max() == 1), ("Festival", group.festival.max() == 1),
+                 ("GST exemption starts", bool((group.week_start == first_exempt).any()))]
+        events[name] = ", ".join(label for label, yes in found if yes)
+
+    sold = sales.groupby(month(sales)).policies_issued.sum()
+    spend = marketing.groupby(month(marketing)).spend_lakh.sum()
+    extra = contribution.groupby(month(contribution)).incremental_policies.sum()
+    monthly_rows = [{"month": m, "policies": float(v), "spend_lakh": float(spend.get(m, 0)),
+                     "extra_policies": float(extra.get(m, 0)), "events": events.get(m, "")}
+                    for m, v in sold.items()]
+
+    promo = marketing.groupby([quarter(marketing).rename("quarter"), "channel_id"])[
+        ["spend_lakh", "leads", "applications"]].sum()
+    promo = promo.join(contribution.groupby(
+        [quarter(contribution).rename("quarter"), "channel_id"]).incremental_policies.sum())
+    promotions = [{"quarter": q, "channel_id": c, "spend_lakh": float(r.spend_lakh), "leads": int(r.leads),
+                   "applications": int(r.applications),
+                   "extra_policies": float(np.nan_to_num(r.incremental_policies))}
+                  for (q, c), r in promo.iterrows() if r.spend_lakh > 0]
+    return {"monthly": monthly_rows, "promotions": promotions}

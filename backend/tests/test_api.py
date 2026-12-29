@@ -83,3 +83,41 @@ def test_a_different_total_is_also_split_the_best_way():
 @pytest.mark.parametrize("spend", [{"tv": -1}, {"billboard": 5}])
 def test_impossible_plans_are_rejected(spend):
     assert client.post("/api/compare-plan", json={"spend": spend}).status_code == 422
+
+
+def test_season_report_covers_every_week_of_one_policy():
+    body = client.get("/api/season-report?product=YOUNG&region=W").json()
+    assert [r["season"] for r in body["seasons"]] == ["Tax season (Jan-Mar)", "Festival weeks", "Other weeks"]
+    assert sum(r["weeks"] for r in body["seasons"]) == 156
+    assert all(r["policies"] > 0 for r in body["seasons"])
+
+
+def test_season_report_needs_a_policy():
+    assert client.get("/api/season-report").status_code == 422
+
+
+def test_policy_history_covers_three_years_of_one_policy():
+    body = client.get("/api/policy-history?product=YOUNG").json()
+    assert body["monthly"][0]["month"] == "2023-12" and len(body["monthly"]) == 37
+    assert {p["quarter"] for p in body["promotions"]} >= {"2024 Q1", "2026 Q4"}
+    assert any("GST exemption starts" in m["events"] for m in body["monthly"])
+
+
+def test_policy_history_of_a_withdrawn_policy_is_empty_not_an_error():
+    body = client.get("/api/policy-history?product=TRUEV")
+    assert body.status_code == 200 and body.json() == {"monthly": [], "promotions": []}
+
+
+def test_policy_history_needs_a_policy():
+    assert client.get("/api/policy-history").status_code == 422
+
+
+def test_summary_dashboard_matches_the_app_and_drops_cut_off_months():
+    from app.summary import collect, page
+
+    data = collect()
+    kpis = client.get("/api/overview").json()["kpis"]
+    assert sum(row[3] for row in data["sales"]) == kpis["policies"]
+    assert round(sum(row[4] for row in data["spend"]) * 1e5, -3) == round(kpis["media_spend"], -3)
+    assert data["partial"] == ["2023-12", "2026-12"]
+    assert "</script>" not in page({"x": "</script>"}).split("const D = ")[1].split(";\n")[0]

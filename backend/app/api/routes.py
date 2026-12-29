@@ -2,7 +2,7 @@ from typing import Annotated
 
 import pandas as pd
 import psycopg
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..analytics import budget, market, roi, scoring
@@ -197,6 +197,28 @@ def external(f: F):
             "Medical inflation is tracked but left out of the model: it moves too like the trend to separate.",
         ],
     })
+
+
+@router.get("/season-report")
+def season_report(f: F):
+    if not f.product:
+        raise HTTPException(422, "choose a product")
+    f.channel = f.campaign = None   # sales are not recorded by channel
+    run = latest_run()
+    return clean({"seasons": roi.season_report(
+        fetch("fact_sales_weekly", f), fetch("fact_marketing_weekly", f),
+        fetch("fact_contribution", f, run["run_id"]), fetch("fact_external_weekly", f))})
+
+
+@router.get("/policy-history")
+def policy_history(f: F):
+    if not f.product:
+        raise HTTPException(422, "choose a product")
+    f.channel = f.campaign = None
+    run = latest_run()
+    return clean(roi.policy_timeline(
+        fetch("fact_sales_weekly", f), fetch("fact_marketing_weekly", f),
+        fetch("fact_contribution", f, run["run_id"]), fetch("fact_external_weekly", f)))
 
 
 @router.get("/trends")

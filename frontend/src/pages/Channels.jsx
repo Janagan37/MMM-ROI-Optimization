@@ -41,16 +41,16 @@ export default function Channels({ query, meta }) {
             </Card>
             <Card title="Channel effectiveness score" note={`Weights: ${Object.entries(d.weights).map(([k, w]) => `${k.replaceAll("_", " ")} ${w * 100}%`).join(", ")}.`}>
               <Bars data={d.scores} label="name" value="score" name="Score (0-100)" />
-              <Table rows={d.scores.map((s) => ({ ...s, ...s.components }))} columns={[
+              <Table fold rows={d.scores.map((s) => ({ ...s, ...s.components }))} columns={[
                 { key: "name", label: "Channel" }, { key: "score", label: "Score", num: true },
                 ...Object.keys(d.weights).map((k) => ({ key: k, label: k.replaceAll("_", " "), num: true, format: num })),
-                { key: "reason", label: "Why" },
+                { key: "reason", label: "Why", wide: true },
               ]} />
               <ul className="note">{Object.keys(d.weights).map((k) => <li key={k}><b>{k.replaceAll("_", " ")}</b>: {d.anchors[k]}</li>)}</ul>
             </Card>
             <Card title="Response curves: weekly incremental policies" note="Horizontal axis is weekly spend as a share of the last-52-week average (100% = today). Each chart has its own vertical scale. National, all filters ignored.">
               <Multiples items={items} data={responseCurves(d.curves, d.current_weekly_lakh)} x="share" mark={{ x: "100%", label: "today" }} />
-              <Table rows={d.curves.map((c) => ({ ...c, name: meta.channels.find((m) => m.id === c.channel_id)?.name }))} columns={[
+              <Table fold rows={d.curves.map((c) => ({ ...c, name: meta.channels.find((m) => m.id === c.channel_id)?.name }))} columns={[
                 { key: "name", label: "Channel" },
                 { key: "decay", label: "Adstock decay", num: true, format: dec },
                 { key: "half_sat", label: "Saturation scale (₹ lakh)", num: true, format: (v) => dec(v, 0) },
