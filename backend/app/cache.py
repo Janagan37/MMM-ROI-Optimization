@@ -7,6 +7,9 @@ from starlette.concurrency import run_in_threadpool
 from .db import query
 
 LIMIT = 200
+# These change when a person acts or time passes, not only when the model is retrained.
+LIVE = ("/api/campaign", "/api/churn", "/api/retention-plan", "/api/decisions", "/api/audit", "/api/whoami",
+        "/api/experiments", "/api/reviews", "/api/competitors", "/api/data-quality")
 _store: OrderedDict = OrderedDict()
 
 
@@ -22,7 +25,7 @@ def run_stamp() -> tuple:
 
 async def middleware(request: Request, call_next):
     path = request.url.path
-    if request.method != "GET" or not path.startswith("/api/") or path in ("/api/churn", "/api/retention-plan"):
+    if request.method != "GET" or not path.startswith("/api/") or path in LIVE:
         return await call_next(request)
     try:
         stamp = await run_in_threadpool(run_stamp)

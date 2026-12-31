@@ -54,6 +54,34 @@ cd frontend && npm run dev
 
 Open http://localhost:5173. The dashboard needs the backend running.
 
+### Campaign planner
+
+`/campaign` forecasts demand for one product (ridge regression on trend, season and calendar flags,
+used only if it beats "same week last year" on the last 26 weeks), then suggests weeks, regions and a
+channel split from the response curves.
+
+The written summary is a stand-in (fixed wording, labelled "not AI") until AI is switched on. To switch it on: `uv pip install --python backend/.venv/bin/python anthropic`, sign in
+(`ant auth login`, or set `ANTHROPIC_API_KEY`) and start the server with `AI_SUMMARY=1`. It sends the
+plan's aggregated figures and your note to Anthropic and is billed to your account.
+
+## Access, decisions and data checks
+
+- `APP_USERS="name:role:key,..."` (roles `viewer`, `analyst`, `approver`, `admin`) switches access control on.
+  Unset, everything is open and names are recorded as typed, not verified. It is a prototype scheme, not single sign-on.
+- Decisions, reviews and experiments are kept in the `app` schema (`APP_SCHEMA`), append-only.
+
+## Checking the app
+
+With the API and dashboard running:
+
+```bash
+scripts/verify.sh
+```
+
+It runs the backend tests, builds the frontend and opens every page in Google Chrome at desktop and phone size,
+in both themes. `ALL_SCENARIOS=1 pytest tests/test_scenarios.py` tries every filter value on every page (about
+ten minutes). The latest code audit and plan are in [docs/audit](docs/audit/2026-12-30-audit.md).
+
 ### If something fails
 
 | Problem | Fix |

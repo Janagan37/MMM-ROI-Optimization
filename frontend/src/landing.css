@@ -1,7 +1,7 @@
-.landing { font-size: 17px; line-height: 1.55; background: var(--surface); }
-.landing header { display: flex; align-items: center; gap: 16px; padding: 14px max(20px, calc(50vw - 580px)); position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--on-navy); border-bottom: 1px solid var(--navy); }
-.landing header .button { background: var(--surface); color: var(--navy); }
-.landing header .sample { margin-left: auto; font-size: 13px; color: var(--navy-muted); }
+.landing { font-size: 1.0625rem; line-height: 1.55; background: var(--surface); }
+.landing .benefits { padding-left: 1.2em; display: grid; gap: 8px; }
+.landing header { display: flex; align-items: center; gap: 16px; padding: 14px max(20px, calc(50vw - 580px)); position: sticky; top: 0; z-index: 2; background: var(--surface); color: var(--text); border-bottom: 1px solid var(--grid); }
+.landing header .sample { margin-left: auto; font-size: 13px; color: var(--muted); }
 .landing main { max-width: none; padding: 0; }
 .landing h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 20px; text-wrap: balance; }
 .landing h2 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 12px; text-wrap: balance; }
@@ -14,14 +14,14 @@
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 56px 20px 72px; }
 .landing main { background: var(--bg); }
 .band { background: var(--surface); }
-.demo { background: var(--surface); border: 1px solid var(--tint-line); border-radius: 16px; padding: 20px; min-width: 0; }
+.demo { background: var(--surface); border: 1px solid var(--grid); border-radius: 16px; padding: 20px; min-width: 0; }
 .demo.waiting { min-height: 420px; display: grid; place-items: center; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .chips button { min-height: 40px; font-size: 13px; border-radius: 999px; padding: 4px 11px; cursor: pointer; }
-.chips button:hover { background: var(--tint); border-color: var(--accent); }
+.chips button:hover { background: var(--accent-soft); border-color: var(--accent); }
 .barlist li, .advice li, .scroll tbody tr { border-radius: 6px; transition: background-color .15s; }
 .barlist li:hover, .advice li:hover, .scroll tbody tr:hover, .places a:hover { background: var(--surface); }
-.band:nth-of-type(odd) .barlist li:hover, .band:nth-of-type(odd) .advice li:hover, .band:nth-of-type(odd) .places a:hover { background: var(--tint); }
+.band:nth-of-type(odd) .barlist li:hover, .band:nth-of-type(odd) .advice li:hover, .band:nth-of-type(odd) .places a:hover { background: var(--accent-soft); }
 .chips button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
 .demo svg { display: block; width: 100%; height: auto; overflow: visible; }
 .demo .base { stroke: var(--muted); }
@@ -36,11 +36,8 @@
 .outcome strong { font-size: 34px; font-variant-numeric: tabular-nums; margin-right: 4px; }
 
 .band { padding: 64px max(20px, calc(50vw - 490px)); border-top: 1px solid var(--grid); }
-.band:nth-of-type(even) { background: var(--tint); }
+.band:nth-of-type(even) { background: var(--accent-soft); }
 .totals dd { color: var(--accent); }
-.close { background: var(--navy) !important; color: var(--on-navy); }
-.close .button { background: var(--surface); color: var(--navy); }
-.close a:not(.button) { color: var(--on-navy); }
 .totals dl { display: flex; flex-wrap: wrap; gap: 24px 64px; margin: 28px 0 12px; }
 .totals dt { color: var(--muted); font-size: 15px; }
 .totals dd { margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -65,7 +62,8 @@
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 32px; }
   .landing header .sample { display: none; }
-  .landing header .button { margin-left: auto; padding: 8px 14px; font-size: 15px; }
+  .landing header .themebutton { margin-left: auto; }
+  .landing header .button { padding: 8px 14px; font-size: 15px; }
   .places { columns: 1; }
   .barlist li { grid-template-columns: 110px minmax(0, 1fr) 74px; gap: 8px; font-size: 14px; }
   .band { padding-block: 44px; }

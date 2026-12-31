@@ -15,6 +15,7 @@ def mape(y, pred) -> float:
 
 
 def holdout(panel: Panel) -> dict:
+    panel = panel.without_leak(panel.T - HOLDOUT)
     train = fit(panel.rows(panel.T - HOLDOUT))
     pred = predict(train, panel)["total"]
     test = slice(panel.T - HOLDOUT, panel.T)
@@ -35,6 +36,7 @@ def holdout(panel: Panel) -> dict:
 
     return {
         "holdout_weeks": HOLDOUT,
+        "test_mape_by_region": {r: mape(y[test, i], pred[test, i]) for i, r in enumerate(panel.regions)},
         "train_mape": mape(national_y[:-HOLDOUT], national_p[:-HOLDOUT]),
         "test_mape": mape(national_y[test], national_p[test]),
         "test_r2": float(ss(national_y[test], national_p[test])),

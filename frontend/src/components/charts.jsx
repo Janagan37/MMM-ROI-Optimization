@@ -1,6 +1,6 @@
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart,
-  ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line,
+  ComposedChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { compact, monthLabel, num } from "../format.js";
 
@@ -13,23 +13,39 @@ const legend = <Legend itemSorter={null} verticalAlign="top" height={36} iconTyp
 
 /** Room for category names: narrower on a phone so the bars keep some space. */
 const narrow = () => window.innerWidth < 600;
-const labelWidth = () => (narrow() ? 130 : 180);
+const labelWidth = () => (narrow() ? 130 : 220);
+const capital = (v) => String(v).charAt(0).toUpperCase() + String(v).slice(1);
+
+/** Round axis steps that include zero and leave room left of a negative bar for its value label. */
+function axisTicks(values) {
+  const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
+  const span = hi - lo || 1;
+  const rough = span / (narrow() ? 3 : 5);
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = power * [1, 2, 2.5, 5, 10].find((m) => m * power >= rough);
+  const first = lo < 0 ? Math.floor((lo - span * (narrow() ? 0.6 : 0.1)) / step) : 0;
+  const last = Math.ceil((hi + span * 0.05) / step);
+  return Array.from({ length: last - first + 1 }, (_, i) => +((first + i) * step).toPrecision(12));
+}
 
 /** series: [{key, name, color, dashed}] */
 export function Lines({ data, x, series, height = 280, format = num }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
+      <ComposedChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
         <CartesianGrid stroke="var(--grid)" vertical={false} />
         <XAxis dataKey={x} {...axis} minTickGap={28} tickFormatter={monthLabel} />
         <YAxis {...axis} tickFormatter={compact} width={52} />
         <Tooltip {...tip} formatter={(v) => format(v)} labelFormatter={monthLabel} />
         {series.length > 1 && legend}
-        {series.map((s) => (
-          <Line key={s.key} dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2}
-            strokeDasharray={s.dashed ? "5 4" : undefined} dot={false} isAnimationActive={false} />
-        ))}
-      </LineChart>
+        {series.length === 1
+          ? <Area dataKey={series[0].key} name={series[0].name} stroke={series[0].color} strokeWidth={2}
+              fill={series[0].color} fillOpacity={0.12} dot={false} isAnimationActive={false} />
+          : series.map((s) => (
+            <Line key={s.key} dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2}
+              strokeDasharray={s.dashed ? "5 4" : undefined} dot={false} isAnimationActive={false} />
+          ))}
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }
@@ -86,14 +102,14 @@ export function Multiples({ items, data, x, height = 160, format = num, shared, 
 /** Horizontal bars, one measure, largest first, each with its value. */
 export function Bars({ data, label, value, color = "var(--s1)", format = num, name }) {
   const rows = [...data].sort((a, b) => b[value] - a[value]);
+  const ticks = axisTicks(rows.map((r) => r[value]));
   return (
     <ResponsiveContainer width="100%" height={Math.max(180, rows.length * (narrow() ? 76 : 44) + 40)}>
       <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 64 }}>
         <CartesianGrid stroke="var(--grid)" horizontal={false} />
-        {/* extra room left of zero, so a negative bar's value does not sit on the category names */}
         <XAxis type="number" {...axis} tickFormatter={format === num ? compact : format}
-          domain={[(min) => (min < 0 ? min * (narrow() ? 4 : 2) : 0), "auto"]} />
-        <YAxis type="category" dataKey={label} width={labelWidth()} {...axis} />
+          domain={[ticks[0], ticks.at(-1)]} ticks={ticks} />
+        <YAxis type="category" dataKey={label} width={labelWidth()} {...axis} tickFormatter={capital} />
         <Tooltip {...tip} cursor={{ fill: "var(--grid)", opacity: 0.4 }} formatter={(v) => format(v)} />
         {rows.some((r) => r[value] < 0) && <ReferenceLine x={0} stroke="var(--muted)" />}
         <Bar dataKey={value} name={name ?? value} radius={[0, 4, 4, 0]} barSize={18} isAnimationActive={false}>
@@ -112,7 +128,7 @@ export function Pairs({ data, x, series, format = num }) {
     <ResponsiveContainer width="100%" height={rows.length * 52 + 60}>
       <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 48 }} barGap={2}>
         <CartesianGrid stroke="var(--grid)" horizontal={false} />
-        <XAxis type="number" {...axis} tickFormatter={compact} />
+        <XAxis type="number" {...axis} tickFormatter={format === num ? compact : format} />
         <YAxis type="category" dataKey={x} width={labelWidth()} {...axis} />
         <Tooltip {...tip} cursor={{ fill: "var(--grid)", opacity: 0.4 }} formatter={(v) => format(v)} />
         {legend}

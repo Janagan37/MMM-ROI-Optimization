@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import { useApi } from "../api.js";
 import { downloadCsv } from "../csv.js";
+import { usePreferences } from "../pages/Account.jsx";
 
 /** The filter bar, placed by the page so that it follows the title and intro. */
 export const Filters = createContext(null);
@@ -27,16 +28,28 @@ export function Card({ title, note, children }) {
   );
 }
 
+/** Each item is [label, value, hint] or {label, value, hint, change, about: {meaning, evidence}}. */
 export function Tiles({ items }) {
   return (
     <div className="tiles">
-      {items.map(([label, value, hint]) => (
-        <div className="tile" key={label}>
-          <span>{label}</span>
-          <strong>{value}</strong>
-          {hint && <small>{hint}</small>}
-        </div>
-      ))}
+      {items.map((item) => {
+        const { label, value, hint, change, about } = Array.isArray(item)
+          ? { label: item[0], value: item[1], hint: item[2] } : item;
+        return (
+          <div className="tile" key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+            {change}
+            {hint && <small>{hint}</small>}
+            {about && (
+              <details className="how">
+                <summary>{about.evidence === "recorded" ? "Recorded" : about.evidence === "assumption" ? "Assumption" : "Model estimate"}<span className="hidden">: how {label} is calculated</span></summary>
+                <p>{about.meaning}</p>
+              </details>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -47,11 +60,13 @@ function compare(a, b) {
 
 /** columns: [{key, label, format, num, wide, sortable}]. `sortable={false}` on the table keeps its own order. `all` is downloaded when only some of the rows are shown.
  *  `fold` tucks the table away, for tables that repeat what a chart above already shows. */
-export function Table({ columns, rows, all, fold, sortable = true }) {
+export function Table({ columns, rows, all, fold, sortable = true, search, pageSize = 25 }) {
   const [sort, setSort] = useState(null);   // {key, down}; null keeps the order the data came in
+  const [find, setFind] = useState("");
+  const [page, setPage] = useState(0);
   if (!rows?.length) return <p className="empty">Nothing to show for this selection. Try a wider period, or clear a filter.</p>;
   const name = window.location.pathname.slice(1) || "table";
-  const cls = (c) => (c.num ? "r" : c.wide ? "wide" : undefined);
+  const cls = (c) => (c.num ? "r" : c.wide ? "wide" : c.text ? "text" : undefined);
   // Positions are sorted, not rows, so that each row keeps its identity (and any box being typed in).
   const order = rows.map((_, i) => i);
   if (sort) order.sort((i, j) => {
@@ -59,13 +74,20 @@ export function Table({ columns, rows, all, fold, sortable = true }) {
     if (a == null || b == null) return (a == null) - (b == null);   // blanks stay at the bottom
     return compare(a, b) * (sort.down ? -1 : 1);
   });
+  const wanted = find.trim().toLowerCase();
+  const found = wanted ? order.filter((i) => columns.some((c) => String(rows[i][c.key] ?? "").toLowerCase().includes(wanted))) : order;
+  const pages = Math.max(1, Math.ceil(found.length / pageSize));
+  const at = Math.min(page, pages - 1);
+  const shown = found.slice(at * pageSize, (at + 1) * pageSize);
   // first click: largest numbers or A to Z; second: the other way; third: as before
   const next = (c) => setSort((s) => (s?.key !== c.key ? { key: c.key, down: !!c.num }
     : s.down === !!c.num ? { key: c.key, down: !s.down } : null));
   const table = (
     <>
       <div className="tableactions">
-        <button type="button" onClick={() => downloadCsv(name, columns, all ?? order.map((i) => rows[i]))}>Download CSV</button>
+        {search && <input type="search" className="find" placeholder={`Search ${columns[0].label.toLowerCase()}`} aria-label={`Search ${columns[0].label.toLowerCase()}`}
+          value={find} onChange={(e) => { setFind(e.target.value); setPage(0); }} />}
+        <button type="button" onClick={() => downloadCsv(name, columns, all ?? found.map((i) => rows[i]))}>Download CSV</button>
       </div>
       <div className="tablebox" tabIndex={0} role="region" aria-label={`Table of ${columns[0].label.toLowerCase()}`}>
         <table>
@@ -85,7 +107,7 @@ export function Table({ columns, rows, all, fold, sortable = true }) {
             </tr>
           </thead>
           <tbody>
-            {order.map((i) => (
+            {shown.map((i) => (
               <tr key={i}>
                 {columns.map((c, j) => {
                   const Cell = j === 0 ? "th" : "td";
@@ -96,6 +118,14 @@ export function Table({ columns, rows, all, fold, sortable = true }) {
           </tbody>
         </table>
       </div>
+      {!found.length && <p className="empty">Nothing matches “{find}”.</p>}
+      {pages > 1 && (
+        <div className="pager">
+          <button type="button" disabled={at === 0} onClick={() => setPage(at - 1)}>Previous</button>
+          <span>Page {at + 1} of {pages}</span>
+          <button type="button" disabled={at === pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+        </div>
+      )}
     </>
   );
   return fold ? <details><summary>Show the table</summary>{table}</details> : table;
@@ -113,9 +143,39 @@ export function Loading() {
 }
 
 /** Loads one endpoint and renders children with the data, keeping the old view while reloading. */
-export function Load({ path, children }) {
-  const { data, error, loading } = useApi(path);
+export function Load({ path, version, children }) {
+  const { data, error, loading } = useApi(path, version);
   if (error) return <div className="error" role="alert">{error}</div>;
   if (!data) return <Loading />;
   return <div className={loading ? "stale" : ""}>{children(data)}</div>;
+}
+
+/** A name and comment before anything is recorded. `actions` are [value, label]. */
+export function SignForm({ actions, onSave, label = "Comment" }) {
+  const { name: saved } = usePreferences();
+  const [name, setName] = useState(saved);
+  const [comment, setComment] = useState("");
+  const [state, setState] = useState({ error: null, done: null, busy: false });
+  const act = async (value, title) => {
+    setState({ error: null, done: null, busy: true });
+    try {
+      await onSave(value, { name, comment });
+      setComment("");
+      setState({ error: null, done: `${title}: saved.`, busy: false });
+    } catch (e) {
+      setState({ error: e.message, done: null, busy: false });
+    }
+  };
+  return (
+    <form className="sign" onSubmit={(e) => e.preventDefault()}>
+      <label>Your name<input value={name} maxLength={60} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
+      <label>{label}<input value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} /></label>
+      <div className="row">
+        {actions.map(([value, title]) => <button type="button" key={value} disabled={state.busy || !name.trim()} onClick={() => act(value, title)}>{title}</button>)}
+      </div>
+      {!name.trim() && <p className="note">Enter your name to use these.</p>}
+      {state.error && <p className="error" role="alert">{state.error}</p>}
+      <p className="note" role="status">{state.done}</p>
+    </form>
+  );
 }

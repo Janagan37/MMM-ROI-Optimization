@@ -1,14 +1,18 @@
+import hashlib
 from typing import Annotated
 
+import numpy as np
 import pandas as pd
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from ..analytics import budget, market, roi, scoring
+from .. import auth, store
+from ..analytics import (ai, budget, campaign, insights, market, metrics, roi, scoring)
 from ..analytics.data import Filters, NotReady, fetch, latest_run, names
 from ..config import DEFAULT_MARGIN
 from ..db import query
+from ..analytics.optimizer import response
 from ..model.retention_plan import plan
 from ..synth.renewals import generate_renewals
 from .util import clean
@@ -31,6 +35,7 @@ def meta():
                            "ORDER BY campaign_id").to_dict("records"),
         "default_margin": DEFAULT_MARGIN, "run_id": run["run_id"],
         "trained_at": run["created_at"].isoformat(), "data_class": "synthetic",
+        "data_through": dates.b.isoformat(), "metrics": metrics.DEFINITIONS,
     })
 
 
@@ -45,23 +50,15 @@ def monthly(df: pd.DataFrame, cols: list[str], by: str | None = None):
 def overview(f: F, margin: Margin = DEFAULT_MARGIN):
     run = latest_run()
     sales = fetch("fact_sales_weekly", f)
-    perf = roi.performance(f, run, "channel_id", margin)
-    spend = float(perf.spend_lakh.sum()) * roi.LAKH
-    contrib = float(perf.contribution.sum())
     decomp = fetch("fact_decomposition", f, run["run_id"])
     weeks = max(decomp.week_start.nunique(), 1)
+    comparison, notes = insights.compare(f, run, margin)
+    empty = sales.empty
     return clean({
-        "kpis": {
-            "policies": int(sales.policies_issued.sum()), "premium": float(sales.premium.sum()),
-            "commission": float(sales.commission.sum()), "media_spend": spend,
-            "incremental_policies": float(perf.incremental_policies.sum()),
-            "incremental_contribution": contrib,
-            "romi": contrib / spend - 1 if spend else None,
-            "incremental_cac": spend / perf.incremental_policies.sum()
-            if perf.incremental_policies.sum() else None,
-        },
-        "monthly": monthly(sales, ["policies_issued", "premium"]),
-        "drivers": (decomp.groupby("component").policies.sum() / weeks).to_dict(),
+        "kpis": roi.totals(f, run, margin),
+        "comparison": comparison, "insights": notes,
+        "monthly": [] if empty else monthly(sales, ["policies_issued", "premium"]),
+        "drivers": {} if empty else (decomp.groupby("component").policies.sum() / weeks).to_dict(),
     })
 
 
@@ -88,7 +85,9 @@ def product_rows(f: Filters, run: dict, margin: float) -> list[dict]:
     last = s.week_start.max()
     window = lambda a, b: s[(s.week_start > last - pd.Timedelta(weeks=a)) &
                             (s.week_start <= last - pd.Timedelta(weeks=b))].groupby("product_id").policies_issued.sum()
-    growth = window(52, 0) / window(104, 52) - 1
+    # A year against a year: with less than a full earlier year there is no growth figure.
+    full = s[s.week_start <= last - pd.Timedelta(weeks=52)].week_start.nunique() >= 52
+    growth = window(52, 0) / window(104, 52) - 1 if full else pd.Series(dtype=float)
     cur = fetch("fact_sales_weekly", f).groupby("product_id")[["policies_issued", "premium"]].sum()
     perf = roi.performance(f, run, "product_id", margin)
     econ = roi.unit_economics(f, margin)
@@ -99,12 +98,15 @@ def product_rows(f: Filters, run: dict, margin: float) -> list[dict]:
         p = perf.loc[pid] if pid in perf.index else None
         rows.append({
             "product_id": pid, **info.loc[pid].to_dict(), "policies": int(r.policies_issued),
-            "premium": float(r.premium), "growth": float(growth.get(pid, 0)),
+            "premium": float(r.premium), "growth": growth.get(pid),
             "contribution_per_policy": float(econ.contribution_per_policy[pid]),
             "spend_lakh": float(p.spend_lakh) if p is not None else 0,
             "incremental_policies": float(p.incremental_policies) if p is not None else 0,
-            "romi": float(p.romi) if p is not None and pd.notna(p.romi) else -1,
-            "search_growth": kw.get(market.PRODUCT_KEYWORD.get(pid), 0),
+            "incremental_contribution": float(p.contribution) if p is not None else 0,
+            "net_contribution": float(p.contribution - p.spend_lakh * roi.LAKH) if p is not None else 0,
+            "commission_rate": float(econ.commission_rate[pid]), "profit_basis": "provisional",
+            "romi": float(p.romi) if p is not None and pd.notna(p.romi) else None,
+            "search_growth": kw.get(market.PRODUCT_KEYWORD.get(pid)),
         })
     return sorted(rows, key=lambda x: -x["policies"])
 
@@ -133,8 +135,52 @@ def channels(f: F, margin: Margin = DEFAULT_MARGIN):
     return clean({
         "channels": rows, "scores": scoring.channel_scores(rows), "weights": scoring.CHANNEL_WEIGHTS,
         "anchors": scoring.ANCHORS, "monthly_spend": monthly(mk, ["spend_lakh"], "channel_id"),
-        "curves": run["curves"], "current_weekly_lakh": roi.current_spend(run),
+        "curves": run["curves"], "current_weekly_lakh": (spend := roi.current_spend(run)),
+        "curve_points": roi.curve_points(run, spend),
     })
+
+
+@router.get("/channel")
+def channel_view(f: F, margin: Margin = DEFAULT_MARGIN):
+    run = latest_run()
+    known = names("dim_channel", "channel_id")
+    if f.channel not in known:
+        raise HTTPException(422, "choose a channel")
+    rows = roi.channel_detail(f, run, margin)
+    if not rows:
+        return {"summary": None}
+    summary = rows[0]
+    mk = fetch("fact_marketing_weekly", f)
+    co = fetch("fact_contribution", f, run["run_id"])
+    month = monthly(mk, ["spend_lakh"]).join(monthly(co, ["incremental_policies"])).fillna(0)
+    plan = budget.plan(run, 100, 30, margin)
+    move = next(c for c in plan["channels"] if c["channel_id"] == f.channel)
+    every = fetch("fact_marketing_weekly", Filters(channel=f.channel))
+    return clean({
+        "name": known[f.channel], "summary": summary, "monthly": month,
+        "regions": region_rows(f, run, margin), "confidence": metrics.confidence(summary["uncertainty"]),
+        "action": f"{move['action']} ({move['change']:+.0%} at today's total budget)",
+        "quality": {"weeks_with_spend": int(every.week_start.nunique()),
+                    "rows": int(len(every)), "rows_without_reach": int(every.reach.isna().sum())},
+    })
+
+
+def region_rows(f: Filters, run: dict, margin: float) -> list[dict]:
+    perf = roi.performance(f, run, "region_id", margin)
+    sold = fetch("fact_sales_weekly", f).groupby("region_id").policies_issued.sum()
+    region = names("dim_region", "region_id")
+    return [{"region_id": i, "region": region[i], "policies": int(sold.get(i, 0)),
+             "spend_lakh": float(r.spend_lakh), "incremental_policies": float(r.incremental_policies),
+             "contribution": float(r.contribution), "romi": r.romi, "incremental_cac": r.incremental_cac}
+            for i, r in perf.iterrows()]
+
+
+@router.get("/product-regions")
+def product_regions(f: F, margin: Margin = DEFAULT_MARGIN):
+    if not f.product:
+        raise HTTPException(422, "choose a product")
+    f.channel = f.campaign = None
+    return clean({"regions": region_rows(f, latest_run(), margin)})
 
 
 @router.get("/roi")
@@ -150,12 +196,30 @@ def roi_view(f: F, margin: Margin = DEFAULT_MARGIN):
     })
 
 
-@router.get("/competitors")
-def competitors():
+def competitor_facts() -> list[dict]:
     facts = query("SELECT insurer, product, topic, detail, source_url, accessed, verification "
                   "FROM mi.competitor_fact ORDER BY insurer, id")
-    facts["accessed"] = facts.accessed.map(lambda d: d.isoformat() if pd.notna(d) else None)
-    return clean({"facts": facts.to_dict("records")})
+    latest = {}
+    for e in store.events("review"):   # newest first
+        latest.setdefault(e["subject"], e)
+    out = []
+    for f in facts.to_dict("records"):
+        key = hashlib.sha1(f"{f['insurer']}|{f['topic']}|{f['detail']}".encode()).hexdigest()[:12]
+        found = f["accessed"].isoformat() if pd.notna(f["accessed"]) else None
+        review = latest.get(key)
+        status = (review["action"] if review else
+                  "Unavailable" if f["verification"] in ("Unavailable", "Not collected") else
+                  "Verified" if f["verification"].lower().startswith("verified") else "Needs review")
+        out.append({**f, "accessed": found, "discovered": found, "published": None, "key": key,
+                    "status": status, "reviewer": review["actor"] if review else None,
+                    "reviewed_at": review["at"][:10] if review else None,
+                    "review_note": review["comment"] if review else None})
+    return out
+
+
+@router.get("/competitors")
+def competitors():
+    return clean({"facts": competitor_facts()})
 
 
 @router.get("/external")
@@ -175,17 +239,21 @@ def external(f: F):
     before, after = mean_when("price and GST", "gst_exempt", 0), mean_when("price and GST", "gst_exempt")
     ec = ext.groupby("week_start")[["price_index", "competitor_index", "search_interest",
                                     "medical_inflation_pct"]].mean()
+    span = {"from": ext.week_start.min(), "to": ext.week_start.max()} if len(ext) else {"from": None, "to": None}
+    about = lambda component, source: {
+        "component": component, "source": source, **span, "availability": "Available (synthetic)",
+        "confidence": "Not estimated: the model gives no interval for outside factors"}
     return clean({
         "monthly": monthly(decomp, ["policies"], "component"),
         "factors": [
-            {"factor": "Tax season (Jan-Mar)", "weekly_policies": mean_when("tax season", "tax_season"),
+            {**about("tax season", "Calendar flag in the weekly data"), "factor": "Tax season (Jan-Mar)", "weekly_policies": mean_when("tax season", "tax_season"),
              "note": "Average extra policies per tax-season week, after annual seasonality."},
-            {"factor": "Festival weeks", "weekly_policies": mean_when("festivals", "festival"),
+            {**about("festivals", "Calendar flag in the weekly data"), "factor": "Festival weeks", "weekly_policies": mean_when("festivals", "festival"),
              "note": "Around Diwali."},
-            {"factor": "GST exemption and premium revisions", "weekly_policies": None if before is None or after is None else after - before,
+            {**about("price and GST", "Synthetic price index; GST date from public reports"), "factor": "GST exemption and premium revisions", "weekly_policies": None if before is None or after is None else after - before,
              "note": "Change in the price component after 22 Sep 2025 versus before. Rests on few "
                      "price steps, so treat as indicative."},
-            {"factor": "Competitor activity", "weekly_policies": mean_when("competitors"),
+            {**about("competitors", "Synthetic competitor activity index"), "factor": "Competitor activity", "weekly_policies": mean_when("competitors"),
              "note": "Average effect relative to a typical activity level."},
         ],
         "indicators": ec,
@@ -236,16 +304,34 @@ def trends(f: F):
         "themes": themes.groupby("themes").agg(
             posts=("body", "size"), net_sentiment=("sentiment", "mean"),
             negative_share=("sentiment", lambda s: (s < 0).mean())).sort_values("posts", ascending=False),
+        "sentiment": {
+            "sample": int(len(p)), "positive": int((p.sentiment > 0).sum()),
+            "neutral": int((p.sentiment == 0).sum()), "negative": int((p.sentiment < 0).sum()),
+            "sources": sorted(p.source.unique()),
+            "monthly": [{"month": m, "posts": int(len(g)), "positive": int((g.sentiment > 0).sum()),
+                         "neutral": int((g.sentiment == 0).sum()), "negative": int((g.sentiment < 0).sum())}
+                        for m, g in p.groupby(p.posted.dt.to_period("M").astype(str))],
+        },
         "regional_interest": ext.groupby("region_id").search_interest.mean().to_dict(),
         "sample_posts": p.sort_values("posted", ascending=False).head(12)[
             ["posted", "source", "insurer", "body", "sentiment"]].to_dict("records"),
     })
 
 
+class Limit(BaseModel):
+    min: float | None = Field(None, ge=0, le=100_000)
+    max: float | None = Field(None, ge=0, le=100_000)
+
+
 class PlanRequest(BaseModel):
     budget_pct: float = Field(100, ge=50, le=150)
     flex_pct: float = Field(30, ge=0, le=100)
     margin: float = Field(DEFAULT_MARGIN, gt=0.15, le=0.9)
+    limits: dict[str, Limit] = {}
+    protect_uncertain: bool = True
+
+    def options(self) -> dict:
+        return {"limits": {k: v.model_dump() for k, v in self.limits.items()}, "protect": self.protect_uncertain}
 
 
 @router.get("/churn")
@@ -260,7 +346,10 @@ def churn():
 
 
 @router.get("/retention-plan")
-def retention_plan(size: Annotated[int, Query(ge=100, le=20_000)] = 5000):
+def retention_plan(request: Request, size: Annotated[int, Query(ge=100, le=20_000)] = 5000,
+                   margin: Margin = DEFAULT_MARGIN,
+                   contact_cost: Annotated[float, Query(ge=0, le=100_000)] = 50):
+    auth.require(request, "analyst")   # customer-level rows
     try:
         history = query("SELECT * FROM mi.policy_renewal")
     except psycopg.errors.UndefinedTable:
@@ -270,12 +359,13 @@ def retention_plan(size: Annotated[int, Query(ge=100, le=20_000)] = 5000):
     # SYNTHETIC upcoming renewals: a fresh draw whose outcome and contact status are not yet known
     due = generate_renewals(seed=7, n=20_000)[0].drop(columns=["renewed", "contacted"])
     due["policy_id"] = due.policy_id.str.replace("SYN", "DUE")
-    return clean({**plan(history, due, size), "products": names("dim_product", "product_id")})
+    return clean({**plan(history, due, size, margin=margin, contact_cost=contact_cost),
+                  "products": names("dim_product", "product_id")})
 
 
 @router.post("/optimize")
 def optimize_budget(req: PlanRequest):
-    return clean(budget.plan(latest_run(), req.budget_pct, req.flex_pct, req.margin))
+    return clean(budget.plan(latest_run(), req.budget_pct, req.flex_pct, req.margin, **req.options()))
 
 
 class ComparisonRequest(PlanRequest):
@@ -284,7 +374,52 @@ class ComparisonRequest(PlanRequest):
 
 @router.post("/compare-plan")
 def compare_plan(req: ComparisonRequest):
-    return clean(budget.compare(latest_run(), req.spend, req.budget_pct, req.flex_pct, req.margin))
+    return clean(budget.compare(latest_run(), req.spend, req.budget_pct, req.flex_pct, req.margin,
+                                **req.options()))
+
+
+class CampaignRequest(BaseModel):
+    product_id: str = Field(max_length=20)
+    budget_lakh: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
+    weeks: int = Field(ge=1, le=26)
+    region_id: str | None = Field(None, max_length=20)
+    margin: float = Field(DEFAULT_MARGIN, gt=0.15, le=0.9)
+
+
+class SummaryRequest(CampaignRequest):
+    note: str = Field("", max_length=1000)
+
+
+def build_campaign(req: CampaignRequest) -> dict:
+    return clean(campaign.build(latest_run(), req.product_id, req.budget_lakh, req.weeks, req.margin,
+                                req.region_id, competitor_facts(), pd.Timestamp.today().normalize()))
+
+
+@router.post("/campaign")
+def plan_campaign(req: CampaignRequest):
+    return build_campaign(req)
+
+
+@router.get("/campaign/ai")
+def campaign_ai():
+    """Whether the AI summary is switched on, and the products that can be planned for."""
+    sold = set(query("SELECT DISTINCT product_id FROM mi.fact_sales_weekly").product_id)
+    return {"enabled": ai.enabled(), "model": ai.MODEL,
+            "products": [{"id": i, "name": n} for i, n in names("dim_product", "product_id").items() if i in sold]}
+
+
+@router.post("/campaign/summary")
+def campaign_summary(req: SummaryRequest, request: Request):
+    auth.require(request, "analyst", "analyst")
+    plan = build_campaign(req)
+    if not ai.enabled():
+        return {"text": ai.stand_in(plan), "source": "stand-in", "model": None}
+    try:
+        return {"text": ai.summarise(plan, req.note), "source": "ai", "model": ai.MODEL}
+    except ai.Unavailable as e:
+        raise HTTPException(503, str(e)) from None
+    except RuntimeError as e:
+        raise HTTPException(502, str(e)) from None
 
 
 @router.get("/model")
@@ -303,33 +438,70 @@ def geo_verdict(experiments: list[dict], channel_id: str) -> str | None:
     return "agrees" if any(e["ci_low"] > 0 for e in tests) else None
 
 
-@router.get("/recommendations")
-def recommendations(margin: Margin = DEFAULT_MARGIN):
-    run = latest_run()
+def recommend(run: dict, margin: float = DEFAULT_MARGIN) -> dict:
+    """Recommendations and the evidence for each, all from the optimiser and the model run."""
     plan = budget.plan(run, 100, 30, margin)
     detail = {r["channel_id"]: r for r in roi.channel_detail(Filters(), run, margin)}
+    curves = {c["channel_id"]: c for c in run["curves"]}
+    recovery = {r["channel_id"]: r for r in run["report"]["recovery"]}
     items = []
     for c in sorted(plan["channels"], key=lambda c: -abs(c["recommended_weekly_lakh"] - c["current_weekly_lakh"])):
         if c["action"] == "Hold":
             continue
-        unsure = detail[c["channel_id"]]["uncertainty"]
-        confidence = "high" if unsure < 0.35 else "medium" if unsure < 0.8 else "low"
+        cid = c["channel_id"]
+        confidence = c["confidence"]
         next_step = ("Run a geo holdout test before moving budget." if confidence == "low"
                      else "Phase in over 4-6 weeks and monitor actual against predicted.")
-        why = c["reason"]
-        verdict = geo_verdict(run["report"]["experiments"], c["channel_id"])
+        why, risks = c["reason"], []
+        verdict = geo_verdict(run["report"]["experiments"], cid)
         if verdict == "disagrees":
             confidence = "low"
             why += " A geo holdout test disagrees with the model for this channel."
             next_step = "Repeat the geo holdout test before moving budget."
+            risks.append("The model and a regional test disagree.")
         elif verdict == "agrees":
             why += " A geo holdout test is consistent with the model for this channel."
-        items.append({"title": f"{c['action']} {c['name']} by {abs(c['change']):.0%}",
-                      "why": why, "confidence": confidence, "next_step": next_step})
+        if c["action"] == "Increase" and c["marginal_romi_after"] < -0.005:   # shown as -1% or worse
+            confidence = "medium" if confidence == "high" else confidence
+            why += (" It rises only because the total budget is fixed: the next rupee there still returns "
+                    "less than it costs.")
+            next_step = "Try a lower total budget before adding money here."
+            risks.append("Extra money here loses money at the margin.")
+        if c["low_confidence"]:
+            risks.append("Poorly measured, so the change is limited to 10%.")
+        risks.append("Estimated from synthetic data; real response may differ.")
+
+        weekly = response([curves[cid]] * 2, np.array([c["current_weekly_lakh"], c["recommended_weekly_lakh"]]))
+        policies = float(52 * (weekly[1] - weekly[0]))
+        contribution = policies * detail[cid]["contribution_per_policy"]
+        spend = [52 * x * roi.LAKH for x in (c["current_weekly_lakh"], c["recommended_weekly_lakh"])]
+        before = [52 * w * detail[cid]["contribution_per_policy"] for w in weekly]
+        r = recovery[cid]
+        evidence = [f"Model estimate for {c['name']}: {r['estimated']:,.0f} incremental policies, "
+                    f"90% range {r['ci_low']:,.0f} to {r['ci_high']:,.0f}."]
+        evidence += [f"Regional holdout {e['id']}: measured {e['measured_weekly_loss']:,.0f} policies a week "
+                     f"lost, model expected {e['model_weekly_loss']:,.0f}."
+                     for e in run["report"]["experiments"] if e["channel_id"] == cid]
+        items.append({
+            "key": cid, "title": f"{c['action']} {c['name']} by {abs(c['change']):.0%}", "channel": c["name"],
+            "current_weekly_lakh": c["current_weekly_lakh"],
+            "proposed_weekly_lakh": c["recommended_weekly_lakh"],
+            "policies_change": policies, "contribution_change": contribution,
+            "romi_now": metrics.romi(before[0], spend[0]), "romi_after": metrics.romi(before[1], spend[1]),
+            "why": why, "confidence": confidence, "next_step": next_step,
+            "evidence": evidence, "risks": risks})
     best = scoring.product_scores(product_rows(Filters(), run, margin))[0]
-    items.append({"title": f"Prioritise {best['name']} in campaign planning",
+    items.append({"key": f"product-{best['product_id']}", "title": f"Prioritise {best['name']} in campaign planning",
                   "why": f"Top product opportunity score ({best['score']}). {best['reason']}",
-                  "confidence": "medium", "next_step": "Validate with real CRM and pricing data."})
+                  "confidence": "not assessed", "next_step": "Validate with real CRM and pricing data.",
+                  "evidence": ["Score built from demand growth, contribution per policy, marketing return and "
+                               "search interest."],
+                  "risks": ["One assumed margin for every product, so this ranking is provisional."]})
     gain = plan["recommended"]["net"] - plan["current"]["net"]
-    return clean({"items": items, "yearly_net_gain": gain, "margin": margin,
-                  "caveat": "Based on synthetic data. Use to review the method, not to move real budget."})
+    return {"items": items, "yearly_net_gain": gain, "margin": margin,
+            "caveat": "Based on synthetic data. Use to review the method, not to move real budget."}
+
+
+@router.get("/recommendations")
+def recommendations(margin: Margin = DEFAULT_MARGIN):
+    return clean(recommend(latest_run(), margin))

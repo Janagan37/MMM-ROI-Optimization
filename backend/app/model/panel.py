@@ -16,6 +16,7 @@ class Panel:
     policies: np.ndarray   # (T, R)
     X: np.ndarray          # (T, R, P) control features
     feature_names: list
+    search_inputs: tuple | None = None   # (search interest, [season, tax]) behind search_demand
 
     @property
     def T(self):
@@ -24,6 +25,15 @@ class Panel:
     @property
     def y(self):
         return self.policies
+
+    def without_leak(self, stop: int) -> "Panel":
+        """The same panel with search_demand derived from the first `stop` weeks only, so that a
+        holdout prediction borrows nothing from the weeks it is being tested on."""
+        if self.search_inputs is None:
+            return self
+        X = self.X.copy()
+        X[:, :, self.feature_names.index("search_demand")] = _residual(*self.search_inputs, stop=stop) / 10
+        return replace(self, X=X)
 
     def rows(self, stop: int) -> "Panel":
         return replace(self, weeks=self.weeks[:stop], spend=self.spend[:stop],
@@ -74,10 +84,12 @@ def build_panel(marketing, sales, external, shares: dict | None = None,
         feats[f"season_{r}"] = d * season[:, None]
     return Panel(weeks=weeks, regions=regions, channels=channels, share=share, spend=spend,
                  policies=pol, X=np.stack(list(feats.values()), axis=2),
-                 feature_names=list(feats))
+                 feature_names=list(feats), search_inputs=(search, [rep(season), tax]))
 
 
-def _residual(y, regressors):
+def _residual(y, regressors, stop: int | None = None):
+    """What the regressors do not explain; with `stop`, the fit sees only the first `stop` weeks."""
     A = np.column_stack([np.ones(y.size)] + [r.ravel() for r in regressors])
-    coef = np.linalg.lstsq(A, y.ravel(), rcond=None)[0]
+    seen = y.size if stop is None else stop * y.shape[1]
+    coef = np.linalg.lstsq(A[:seen], y.ravel()[:seen], rcond=None)[0]
     return (y.ravel() - A @ coef).reshape(y.shape)

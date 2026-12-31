@@ -21,7 +21,27 @@ def needed_per_group(p_hold: float, p_contact: float, alpha: float = 0.05, power
     return math.ceil((spread / gap) ** 2)
 
 
-def plan(history: pd.DataFrame, due: pd.DataFrame, size: int, seed: int = 0) -> dict:
+def segment(risk: float) -> str:
+    return "High" if risk >= 0.30 else "Medium" if risk >= 0.15 else "Low"
+
+
+def value_of_contact(without: float, with_: float, premium: float, margin: float, cost: float) -> dict:
+    """First-year value of contacting one customer: contribution saved, less the cost of the contact."""
+    saved = (without - with_) * premium * margin
+    return {"premium_at_risk": without * premium, "retention_value": saved, "net_value": saved - cost}
+
+
+def reasons(c) -> list[str]:
+    """What, in this customer's record, the model links with leaving."""
+    found = [("claim rejected", c.claim == "rejected"), ("claim partly paid", c.claim == "partly paid"),
+             (f"premium up {c.premium_change_pct:.0f}%", c.premium_change_pct > 15),
+             ("raised a complaint", c.complaint), ("first renewal", c.tenure_years == 1),
+             ("under 30", c.age < 30), ("bought online", c.sales_channel == "online")]
+    return [text for text, yes in found if yes] or ["no single factor stands out"]
+
+
+def plan(history: pd.DataFrame, due: pd.DataFrame, size: int, seed: int = 0,
+         margin: float = 0.38, contact_cost: float = 50) -> dict:
     """Takes the `size` riskiest due customers and splits each neighbouring pair between the two groups."""
     model = LogisticRegression(C=10, max_iter=2000).fit(design(history), ~history.renewed.astype(bool))
     risk = lambda frame, contacted: model.predict_proba(design(frame.assign(contacted=contacted)))[:, 1]
@@ -36,7 +56,22 @@ def plan(history: pd.DataFrame, due: pd.DataFrame, size: int, seed: int = 0) -> 
     without, with_ = target.risk.to_numpy(), risk(target, True)
     needed = needed_per_group(float(without.mean()), float(with_.mean()))
     columns = ["policy_id", "group", "risk", "product_id", "age", "claim", "premium"]
+
+    after = risk(everyone, True)
+    valued = everyone.assign(segment=everyone.risk.map(segment),
+                             **value_of_contact(everyone.risk, after, everyone.premium, margin, contact_cost))
+    segments = [{"segment": name, "customers": int(len(g)), "risk": float(g.risk.mean()) if len(g) else None,
+                 "premium_at_risk": float(g.premium_at_risk.sum()),
+                 "worth_contacting": int((g.net_value > 0).sum()),
+                 "net_value": float(g.net_value.clip(lower=0).sum())}
+                for name in ("High", "Medium", "Low") for g in [valued[valued.segment == name]]]
+    first_in_line = valued.nlargest(min(size, 200), "net_value")
+    priority = [{**{k: getattr(c, k) for k in ("policy_id", "product_id", "segment", "risk", "premium",
+                                                "premium_at_risk", "retention_value", "net_value")},
+                 "reasons": ", ".join(reasons(c))} for c in first_in_line.itertuples()]
     return {
+        "segments": segments, "priority": priority, "contact_cost": contact_cost, "margin": margin,
+        "worth_contacting": int((valued.net_value > 0).sum()),
         "due": int(len(due)),
         "per_group": int(len(target)),
         "needed_per_group": needed,

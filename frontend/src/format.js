@@ -2,13 +2,23 @@ const nf = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const missing = (v) => v === null || v === undefined || Number.isNaN(v);
 
 export const num = (v) => (missing(v) ? "n/a" : nf.format(v));
-export const dec = (v, d = 2) => (missing(v) ? "n/a" : v.toFixed(d));
-export const pct = (v, d = 0) => (missing(v) ? "n/a" : `${(v * 100).toFixed(d)}%`);
-export const signed = (v) => (missing(v) ? "n/a" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(0)}%`);
+const digits = (d, otherwise) => (typeof d === "number" ? d : otherwise);   // tables pass the row second
+export const dec = (v, d) => (missing(v) ? "n/a" : v.toFixed(digits(d, 2)));
+export const pct = (v, d) => (missing(v) ? "n/a" : `${(v * 100).toFixed(digits(d, 0))}%`);
+export const signed = (v) => {
+  if (missing(v)) return "n/a";
+  const whole = Math.round(v * 100) || 0;   // never "-0%"
+  return `${whole > 0 ? "+" : ""}${whole}%`;
+};
 export const rupees = (v) => (missing(v) ? "n/a" : `₹${nf.format(v)}`);
 export const crore = (v) => (missing(v) ? "n/a" : `₹${(v / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 1 })} cr`);
 export const lakhToCrore = (v) => (missing(v) ? "n/a" : crore(v * 1e5));
-export const compact = (v) => new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 }).format(v);
+/** Indian units, never stacked: 1,100 Cr rather than 1.1KCr. */
+export const compact = (v) => {
+  const a = Math.abs(v);
+  const [by, unit] = a >= 1e7 ? [1e7, " Cr"] : a >= 1e5 ? [1e5, " L"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
+  return `${(v / by).toLocaleString("en-IN", { maximumFractionDigits: 1 })}${unit}`;
+};
 
 /** Eleven channels cannot be told apart in one stacked chart, so it shows four groups. */
 const GROUPS = [
@@ -32,6 +42,8 @@ export function wholeMonths(rows, meta) {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-12-14" becomes "14 Dec 2026". */
+export const day = (v) => `${+v.slice(8, 10)} ${MONTHS[v.slice(5, 7) - 1]} ${v.slice(0, 4)}`;
 /** "2024-03" or "2024-03-18" becomes "Mar ’24"; anything else is left alone. */
 export function monthLabel(v) {
   const m = /^(\d{4})-(\d{2})(-\d{2})?$/.exec(v);
@@ -47,3 +59,6 @@ export function pivot(rows, x, key, value) {
   }
   return [...out.values()];
 }
+
+/** Rupees in lakh below a crore, so a few lakh does not read as "₹0 cr". */
+export const money = (v) => (v == null || Math.abs(v) >= 1e7 ? crore(v) : `${v < 0 ? "−" : ""}₹${(Math.abs(v) / 1e5).toFixed(1)} lakh`);

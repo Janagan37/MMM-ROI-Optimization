@@ -65,14 +65,19 @@ def load() -> None:
     print("database loaded")
 
 
-def train(reps: int = 80) -> None:
+def load_panel():
+    """(panel, marketing rows) from the database, as the model is trained on them."""
     marketing = query("SELECT week_start, region_id, channel_id, campaign_id, product_id, spend_lakh "
                       "FROM mi.fact_marketing_weekly")
     sales = query("SELECT week_start, region_id, product_id, policies_issued FROM mi.fact_sales_weekly")
     external = query("SELECT * FROM mi.fact_external_weekly")
     for df in (marketing, sales, external):
         df["week_start"] = pd.to_datetime(df["week_start"])
-    panel = build_panel(marketing, sales, external)
+    return build_panel(marketing, sales, external), marketing
+
+
+def train(reps: int = 80) -> None:
+    panel, marketing = load_panel()
     model = fit(panel)
     print("fitted; validating...")
     report = validate.holdout(panel)

@@ -3,7 +3,7 @@ const plain = (v) => typeof v === "string" || typeof v === "number";
 
 function cell(column, row) {
   const raw = row[column.key];
-  const shown = column.format ? column.format(raw, row) : raw;
+  const shown = column.format ? column.format(raw, row) : raw;   // a link or badge falls back to the raw value
   let text = String(plain(shown) ? shown : raw ?? "");
   // stop spreadsheets running text as a formula
   if (/^([=@\t\r]|[+-](?![\d.₹]))/.test(text)) text = `'${text}`;

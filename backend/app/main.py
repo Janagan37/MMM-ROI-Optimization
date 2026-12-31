@@ -5,10 +5,12 @@ from fastapi.responses import JSONResponse
 
 from . import cache
 from .analytics.data import NotReady
+from .api.govern import router as govern
 from .api.routes import router
 
 app = FastAPI(title="Marketing ROI and Budget Planner API", version="1.0.0")
 app.include_router(router)
+app.include_router(govern)
 app.middleware("http")(cache.middleware)
 
 

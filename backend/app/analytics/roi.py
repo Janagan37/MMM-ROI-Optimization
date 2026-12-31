@@ -9,6 +9,7 @@ import pandas as pd
 
 from ..config import DEFAULT_MARGIN
 from .data import Filters, fetch, names
+from .metrics import cac, romi
 from .optimizer import response
 
 LAKH = 1e5
@@ -24,6 +25,11 @@ def unit_economics(f: Filters, margin: float = DEFAULT_MARGIN) -> pd.DataFrame:
     return g
 
 
+def avg_weekly_reach(mk: pd.DataFrame, by: str) -> pd.Series:
+    """Reach cannot be added across weeks (the same people are reached again), so average it."""
+    return mk.groupby([by, "week_start"]).reach.sum(min_count=1).groupby(level=0).mean()
+
+
 def performance(f: Filters, run: dict, by: str, margin: float = DEFAULT_MARGIN) -> pd.DataFrame:
     """Spend, activity and modelled incrementality grouped by channel_id, product_id,
     region_id or campaign_id."""
@@ -35,14 +41,38 @@ def performance(f: Filters, run: dict, by: str, margin: float = DEFAULT_MARGIN) 
     out = mk.groupby(by)[cols].sum(min_count=1)
     out = out.join(co.groupby(by)[["incremental_policies", "contribution"]].sum()).fillna(
         {"incremental_policies": 0, "contribution": 0})
+    out["avg_weekly_reach"] = avg_weekly_reach(mk, by)
     spend = out.spend_lakh.astype(float) * LAKH
     div = lambda a, b: a / b.replace(0, np.nan)
-    out["romi"] = div(out.contribution - spend, spend)
-    out["incremental_cac"] = div(spend, out.incremental_policies)
-    out["attributed_cac"] = div(spend, out.attributed_policies.astype(float))
+    out["romi"] = romi(out.contribution, spend)
+    out["incremental_cac"] = cac(spend, out.incremental_policies)
+    out["attributed_cac"] = cac(spend, out.attributed_policies.astype(float))
     out["ctr"] = div(out.clicks.astype(float), out.impressions.astype(float))
     out["lead_to_application"] = div(out.applications.astype(float), out.leads.astype(float))
     return out.sort_values("spend_lakh", ascending=False)
+
+
+KPIS = ("policies", "premium", "commission", "media_spend", "incremental_policies",
+        "incremental_contribution", "romi", "incremental_cac")
+
+
+def totals(f: Filters, run: dict, margin: float = DEFAULT_MARGIN) -> dict:
+    """The headline figures for a selection. All None when nothing was sold in it, never zeros."""
+    sales = fetch("fact_sales_weekly", f)
+    if sales.empty:
+        return dict.fromkeys(KPIS)
+    perf = performance(f, run, "channel_id", margin)
+    measured = not perf.empty
+    spend = float(perf.spend_lakh.sum()) * LAKH if measured else None
+    policies = float(perf.incremental_policies.sum()) if measured else None
+    contribution = float(perf.contribution.sum()) if measured else None
+    return {
+        "policies": int(sales.policies_issued.sum()), "premium": float(sales.premium.sum()),
+        "commission": float(sales.commission.sum()), "media_spend": spend,
+        "incremental_policies": policies, "incremental_contribution": contribution,
+        "romi": romi(contribution, spend) if measured else None,
+        "incremental_cac": cac(spend, policies) if measured else None,
+    }
 
 
 def channel_detail(f: Filters, run: dict, margin: float = DEFAULT_MARGIN) -> list[dict]:
@@ -64,14 +94,26 @@ def channel_detail(f: Filters, run: dict, margin: float = DEFAULT_MARGIN) -> lis
         lo, hi = (ci[cid][k] / ci[cid]["estimated"] if ci[cid]["estimated"] > 0 else 0
                   for k in ("ci_low", "ci_high"))
         spend = float(r.spend_lakh) * LAKH
-        band = lambda m: (r.contribution * m - spend) / spend if spend else None
-        rows.append({"channel_id": cid, "name": names_[cid], **r.to_dict(),
+        band = lambda m: romi(r.contribution * m, spend)
+        own = r.to_dict()
+        # Offline channels have no clicks and no platform attribution: not zero, not applicable.
+        if pd.isna(r.clicks) and not r.attributed_policies:
+            own["attributed_policies"] = own["attributed_cac"] = None
+        rows.append({"channel_id": cid, "name": names_[cid], **own,
                      "romi_low": band(lo), "romi_high": band(hi),
                      "marginal_romi": float(gain * unit / (step * LAKH) - 1),
                      "contribution_per_policy": unit,
                      "uncertainty": float((ci[cid]["ci_high"] - ci[cid]["ci_low"]) /
                                           max(ci[cid]["estimated"], 1e-9))})
     return rows
+
+
+def curve_points(run: dict, spend: dict) -> list[dict]:
+    """Weekly incremental policies per channel from no spend to twice today's, for drawing."""
+    ids = [c["channel_id"] for c in run["curves"]]
+    today = np.array([spend[c] for c in ids])
+    return [{"share": i / 20, **dict(zip(ids, map(float, response(run["curves"], today * i / 20))))}
+            for i in range(41)]
 
 
 def current_spend(run: dict) -> dict:

@@ -42,14 +42,20 @@ def channel_scores(rows: list[dict]) -> list[dict]:
 def product_scores(rows: list[dict]) -> list[dict]:
     out = []
     for r in rows:
-        c = {
-            "demand_growth": scale(r["growth"], -0.20, 0.30),
-            "unit_contribution": scale(r["contribution_per_policy"], 0, 7000),
-            "marketing_efficiency": scale(r["romi"], -0.5, 1.5),
-            "search_interest": scale(r["search_growth"], -0.10, 0.25),
+        inputs = {
+            "demand_growth": (r["growth"], -0.20, 0.30),
+            "unit_contribution": (r["contribution_per_policy"], 0, 7000),
+            "marketing_efficiency": (r["romi"], -0.5, 1.5),
+            "search_interest": (r["search_growth"], -0.10, 0.25),
         }
+        c = {k: None if v is None or v != v else scale(v, lo, hi) for k, (v, lo, hi) in inputs.items()}
+        absent = [k.replace("_", " ") for k, v in c.items() if v is None]
+        known = {k: v for k, v in c.items() if v is not None}
+        why = reason(known) if known else ""
+        if absent:
+            why = f"{why} No data for: {', '.join(absent)}.".strip()
         out.append({"product_id": r["product_id"], "name": r["name"], "components": c,
-                    "score": combine(c, PRODUCT_WEIGHTS), "reason": reason(c)})
+                    "score": combine({k: v or 0 for k, v in c.items()}, PRODUCT_WEIGHTS), "reason": why})
     return sorted(out, key=lambda x: -x["score"])
 
 

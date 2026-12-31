@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { request } from "../api.js";
-import { Card, Page, Table, Tiles } from "../components/ui.jsx";
+import { Card, Loading, Page, Table, Tiles } from "../components/ui.jsx";
 import { usePreferences } from "./Account.jsx";
 import { Lines, Pairs } from "../components/charts.jsx";
-import { crore, dec, lakhToCrore, num, pct, signed } from "../format.js";
+import { crore, dec, lakhToCrore, num, pct, rupees, signed } from "../format.js";
 
 function Slider({ label, value, shown, ...props }) {
   return (
@@ -106,21 +106,103 @@ function OwnPlan({ input }) {
   );
 }
 
+function Limits({ channels, limits, setLimits, protect, setProtect }) {
+  const change = (id, key) => (e) => setLimits((all) => {
+    const next = { ...all, [id]: { ...all[id], [key]: e.target.value } };
+    if (!next[id].min && !next[id].max) delete next[id];
+    return next;
+  });
+  return (
+    <Card title="Channel limits" note="Weekly spend in ₹ lakh. Your minimum and maximum are never broken, even when the total budget changes. Leave a box empty for no limit.">
+      <label className="check"><input type="checkbox" checked={protect} onChange={(e) => setProtect(e.target.checked)} />
+        Move poorly measured channels by at most 10%</label>
+      <details>
+        <summary>Set a minimum or maximum per channel{Object.keys(limits).length > 0 && ` (${Object.keys(limits).length} set)`}</summary>
+        <div className="limits">
+          {channels.map((c) => (
+            <fieldset key={c.id}>
+              <legend>{c.name}</legend>
+              <label>Min<input type="number" min="0" value={limits[c.id]?.min ?? ""} onChange={change(c.id, "min")} /></label>
+              <label>Max<input type="number" min="0" value={limits[c.id]?.max ?? ""} onChange={change(c.id, "max")} /></label>
+            </fieldset>
+          ))}
+        </div>
+        <button type="button" onClick={() => setLimits({})}>Clear limits</button>
+      </details>
+    </Card>
+  );
+}
+
+function Scenarios({ plan }) {
+  const [pick, setPick] = useState("Balanced");
+  const chosen = plan.planning.find((p) => p.name === pick) ?? plan.planning[0];
+  if (!chosen) return <Card title="Planning scenarios"><p className="empty">Your channel limits rule out all three scenario budgets.</p></Card>;
+  const rows = [
+    ["Total yearly spend", (s) => lakhToCrore(s.spend_lakh)],
+    ["Expected incremental policies", (s) => num(s.incremental_policies)],
+    ["90% range", (s) => `${num(s.policies_low)} to ${num(s.policies_high)}`],
+    ["Expected contribution", (s) => crore(s.contribution)],
+    ["Net incremental contribution", (s) => crore(s.net)],
+    ["ROMI", (s) => signed(s.romi)],
+    ["Cost per incremental policy", (s) => rupees(s.incremental_cac)],
+    ["Spend in poorly measured channels", (s) => pct(s.unsure_spend_share)],
+  ];
+  return (
+    <Card title="Planning scenarios" note="Conservative: 90% of today's budget, ±10% per channel. Balanced: 100%, ±20%. Growth-focused: 115%, ±30%. Your channel limits apply to all three.">
+      <Table sortable={false} rows={rows.map(([label, format]) => ({
+        label, today: format({ ...plan.current, incremental_cac: plan.current.spend_lakh * 1e5 / plan.current.incremental_policies, unsure_spend_share: null }),
+        ...Object.fromEntries(plan.planning.map((s) => [s.name, format(s)])),
+      }))} columns={[{ key: "label", label: "Per year" }, { key: "today", label: "Today", num: true },
+        ...plan.planning.map((s) => ({ key: s.name, label: s.name, num: true }))]} />
+      <label className="inline">Allocation for
+        <select value={chosen.name} onChange={(e) => setPick(e.target.value)}>{plan.planning.map((s) => <option key={s.name}>{s.name}</option>)}</select>
+      </label>
+      <Table rows={chosen.channels} columns={[
+        { key: "name", label: "Channel" },
+        { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
+        { key: "proposed_weekly_lakh", label: `${chosen.name} / week`, num: true, format: (v) => dec(v, 1) },
+        { key: "change", label: "Change", num: true, format: signed },
+      ]} />
+    </Card>
+  );
+}
+
+function Sensitivity({ rows }) {
+  return (
+    <Card title="If returns are higher or lower than estimated" note="The recommended allocation, with every channel's return scaled by the same amount. The last column compares it with today's allocation under the same assumption.">
+      <Table sortable={false} rows={rows} columns={[
+        { key: "returns", label: "Returns", format: (v) => (v ? signed(v) : "As estimated") },
+        { key: "contribution", label: "Contribution", num: true, format: crore },
+        { key: "net", label: "Net contribution", num: true, format: crore },
+        { key: "romi", label: "ROMI", num: true, format: signed },
+        { key: "gain_over_today", label: "Gain over today", num: true, format: crore },
+      ]} />
+    </Card>
+  );
+}
+
 export default function Budget({ meta }) {
   const prefs = usePreferences();
   const [input, setInput] = useState({ budget_pct: 100, flex_pct: prefs.flex, margin: Number(prefs.margin) || meta.default_margin });
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState(null);
+  const [limits, setLimits] = useState({});
+  const [protect, setProtect] = useState(true);
+  const full = useMemo(() => ({
+    ...input, protect_uncertain: protect,
+    limits: Object.fromEntries(Object.entries(limits).map(([c, l]) => [c, Object.fromEntries(
+      Object.entries(l).filter(([, v]) => v !== "" && v !== undefined).map(([k, v]) => [k, Number(v)]))])),
+  }), [input, limits, protect]);
 
   useEffect(() => {
     let live = true;
     const timer = setTimeout(() => {
-      request("optimize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) })
+      request("optimize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(full) })
         .then((p) => live && (setPlan(p), setError(null)))
         .catch((e) => live && setError(e.message));
     }, 250);
     return () => { live = false; clearTimeout(timer); };
-  }, [input]);
+  }, [full]);
 
   const set = (key) => (e) => setInput((s) => ({ ...s, [key]: Number(e.target.value) }));
   return (
@@ -130,7 +212,9 @@ export default function Budget({ meta }) {
         <Slider label="Max change per channel" shown={`±${input.flex_pct}%`} value={input.flex_pct} min="0" max="100" step="5" onChange={set("flex_pct")} />
         <Slider label="Contribution margin (assumption)" shown={pct(input.margin)} value={input.margin} min="0.2" max="0.7" step="0.01" onChange={set("margin")} />
       </div>
-      {error && <div className="error" role="alert">{error}</div>}
+      <Limits channels={meta.channels} limits={limits} setLimits={setLimits} protect={protect} setProtect={setProtect} />
+      {error && <div className="error" role="alert">{error}{plan && " The figures below are from the last plan that could be made."}</div>}
+      {!plan && !error && <Loading />}
       {plan && (
         <>
           {plan.flex_pct > input.flex_pct && <p className="note">Channel limit widened to ±{dec(plan.flex_pct, 0)}% so the total budget can be reached.</p>}
@@ -153,10 +237,13 @@ export default function Budget({ meta }) {
               { key: "current_weekly_lakh", label: "Today / week", num: true, format: (v) => dec(v, 1) },
               { key: "recommended_weekly_lakh", label: "Recommended / week", num: true, format: (v) => dec(v, 1) },
               { key: "change", label: "Change", num: true, format: signed },
+              { key: "confidence", label: "Confidence" },
               { key: "reason", label: "Why", wide: true },
             ]} />
           </Card>
-          <OwnPlan input={input} />
+          <Scenarios plan={plan} />
+          <Sensitivity rows={plan.sensitivity} />
+          <OwnPlan input={full} />
           <Card title="Budget scenarios: expected incremental policies per year" note="Each scenario is optimised within the channel limit. Ranges reflect model uncertainty only, not market change.">
             <Lines data={plan.scenarios.map((s) => ({ ...s, budget: `${s.budget_pct}%` }))} x="budget" series={[
               { key: "incremental_policies", name: "Expected", color: "var(--s1)" },

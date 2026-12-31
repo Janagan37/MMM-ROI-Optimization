@@ -4,34 +4,38 @@ import { useApi } from "../api.js";
 import { useSeen, useTween } from "../motion.js";
 import { crore, num, pct, signed } from "../format.js";
 import "../landing.css";
+import ThemeButton from "../components/ThemeButton.jsx";
 
-const W = 600, H = 300, STEPS = 60, MAX_SHARE = 2;
+const W = 600, H = 300, MAX_SHARE = 2;
 
-/** Weekly incremental policies at a steady weekly spend (same curve as the Marketing channels page). */
-const response = (c, lakh) => c.beta * (1 - Math.exp(-lakh / (1 - c.decay) / c.half_sat));
+/** Reads the API's response curve at any spend share, joining its points with straight lines. */
+function at(points, id, share) {
+  const i = Math.min(points.length - 2, Math.max(0, points.findIndex((p) => p.share >= share) - 1));
+  const [a, b] = [points[i], points[i + 1]];
+  return a[id] + (b[id] - a[id]) * ((share - a.share) / (b.share - a.share));
+}
 
 function CurveDemo({ data }) {
   const [id, setId] = useState("tv");
   const [percent, setPercent] = useState(100);
-  const curve = data.curves.find((c) => c.channel_id === id) ?? data.curves[0];
-  const today = data.current_weekly_lakh[curve.channel_id];
+  const channel = data.curves.some((c) => c.channel_id === id) ? id : data.curves[0].channel_id;
+  const points = data.curve_points;
+  const today = data.current_weekly_lakh[channel];
   const share = useTween(percent / 100);
-  const top = response(curve, today * MAX_SHARE) || 1;
+  const top = points.at(-1)[channel] || 1;
   const x = (s) => (s / MAX_SHARE) * W;
   const y = (v) => H - 8 - (v / top) * (H - 24);
-  const line = Array.from({ length: STEPS + 1 }, (_, i) => {
-    const s = (i / STEPS) * MAX_SHARE;
-    return `${i ? "L" : "M"}${x(s).toFixed(1)} ${y(response(curve, today * s)).toFixed(1)}`;
-  }).join("");
-  const now = response(curve, today * share);
-  const difference = response(curve, today * (percent / 100)) - response(curve, today);
-  const name = data.channels.find((c) => c.channel_id === curve.channel_id)?.name;
+  const line = points.map((p, i) => `${i ? "L" : "M"}${x(p.share).toFixed(1)} ${y(p[channel]).toFixed(1)}`).join("");
+  const now = at(points, channel, share);
+  const added = at(points, channel, percent / 100);
+  const difference = added - at(points, channel, 1);
+  const name = data.channels.find((c) => c.channel_id === channel)?.name;
 
   return (
     <div className="demo">
       <div className="chips" role="group" aria-label="Channel">
         {data.channels.map((c) => (
-          <button type="button" key={c.channel_id} aria-pressed={c.channel_id === curve.channel_id}
+          <button type="button" key={c.channel_id} aria-pressed={c.channel_id === channel}
             onClick={() => setId(c.channel_id)}>{c.name}</button>
         ))}
       </div>
@@ -40,7 +44,7 @@ function CurveDemo({ data }) {
         <line className="today" x1={x(1)} y1="8" x2={x(1)} y2={H - 8} />
         <text x={x(1) + 8} y="18">today</text>
         <path className="area" d={`${line}L${W} ${H - 8}L0 ${H - 8}Z`} />
-        <path key={curve.channel_id} className="curve" pathLength="1" d={line} />
+        <path key={channel} className="curve" pathLength="1" d={line} />
         <circle cx={x(share)} cy={y(now)} r="9" />
       </svg>
       <label className="drag">
@@ -48,7 +52,7 @@ function CurveDemo({ data }) {
         <input type="range" min="0" max="200" step="5" value={percent} onChange={(e) => setPercent(Number(e.target.value))} />
       </label>
       <p className="outcome" aria-live="polite">
-        <strong>{num(response(curve, today * percent / 100))}</strong> extra policies a week.{" "}
+        <strong>{num(added)}</strong> extra policies a week.{" "}
         {percent === 100 ? "Move the slider to change the spend."
           : <><b>{difference >= 0 ? "+" : "−"}{num(Math.abs(difference))}</b> compared with today.</>}
       </p>
@@ -98,14 +102,19 @@ export default function Landing() {
       <header>
         <b>Marketing ROI and Budget Planner</b>
         <span className="sample">Synthetic data, not Star Health figures</span>
+        <ThemeButton />
         <Link className="button" to="/overview">Open dashboard</Link>
       </header>
 
       <main>
         <section className="hero">
           <div>
-            <h1>See what your marketing money brings back</h1>
-            <p>Compare 11 channels, find where extra spend stops paying off, and test a new budget before you move any money.</p>
+            <h1>Understand what your marketing money brings back</h1>
+            <ul className="benefits">
+              <li>See which channels bring policies you would not have sold anyway.</li>
+              <li>Find where the next rupee can earn more.</li>
+              <li>Compare and test budget changes before committing money.</li>
+            </ul>
             <p className="actions">
               <Link className="button" to="/overview">Open dashboard</Link>
               <Link to="/budget">Try a budget</Link>

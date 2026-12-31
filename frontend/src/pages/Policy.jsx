@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, Load, Page, Table, Tiles } from "../components/ui.jsx";
 import { Bars, Lines } from "../components/charts.jsx";
 import { SeasonReport } from "./External.jsx";
-import { dec, lakhToCrore, monthLabel, num, pct, rupees, signed, wholeMonths } from "../format.js";
+import { crore, day, dec, lakhToCrore, monthLabel, num, pct, rupees, signed, wholeMonths } from "../format.js";
 
 /** A search box that opens one policy's history. */
 export function PolicySearch({ products }) {
@@ -26,15 +26,15 @@ export function PolicySearch({ products }) {
   };
   return (
     <form className="search" role="search" onSubmit={search}>
-      <label><span className="hidden">Search a policy</span>
-        <input type="search" list="policy-names" value={text} placeholder="Search a policy, e.g. Young Star"
+      <label><span className="hidden">Search a product</span>
+        <input type="search" list="policy-names" value={text} placeholder="Search a product, e.g. Young Star"
           onChange={(e) => { setText(e.target.value); setMatches(null); }} />
       </label>
       <datalist id="policy-names">{products.map((p) => <option key={p.id} value={p.name} />)}</datalist>
       <button type="submit">Search</button>
       {matches && (
         <p role="status" className="note">
-          {matches.length ? "Which one? " : "No policy has that name."}
+          {matches.length ? "Which one? " : "No product has that name."}
           {matches.map((p) => <span key={p.id}><Link to={link(p.id)}>{p.name}</Link>{" "}</span>)}
         </p>
       )}
@@ -55,7 +55,7 @@ function History({ id, meta, query }) {
         if (!row) {
           return (
             <Card title={name}>
-              <p>There are no sales for this policy in the data{info.status ? ` (status: ${info.status})` : ""}.</p>
+              <p>There are no sales for this product in the data{info.status ? ` (status: ${info.status})` : ""}.</p>
               {info.note && <p className="note">{info.note}</p>}
             </Card>
           );
@@ -65,7 +65,7 @@ function History({ id, meta, query }) {
             <Card title={`${name}: summary`} note={`Public note: ${info.note || "none recorded"}. Names and status come from public search results and are not verified. All figures are synthetic.`}>
               <p>For: {info.segment}. Status: {info.status}.</p>
               <Tiles items={[
-                ["Policies sold", num(row.policies), "Dec 2023 to Dec 2026"],
+                ["Policies sold", num(row.policies), `data to ${day(meta.date_max)}`],
                 ["Media spend", lakhToCrore(row.spend_lakh), "advertising, not commissions"],
                 ["Extra from marketing", num(row.incremental_policies), "modelled"],
                 ["ROMI", signed(row.romi), "margin is an assumption"],
@@ -103,18 +103,29 @@ function History({ id, meta, query }) {
               }}
             </Load>
             <SeasonReport query={query} products={meta.products} product={id} />
-            <Card title="Where it sells">
-              <Bars data={d.region_sales.filter((r) => r.product_id === id).map((r) => ({ ...r, name: region(r.region_id) }))}
-                label="name" value="policies_issued" name="Policies sold" />
-            </Card>
+            <Load path={scoped("product-regions")}>
+              {({ regions }) => (
+                <Card title="Regional performance" note="Contribution and ROMI are model estimates with one assumed margin.">
+                  <Bars data={regions} label="region" value="policies" name="Policies sold" />
+                  <Table rows={regions} columns={[
+                    { key: "region", label: "Region" },
+                    { key: "policies", label: "Policies", num: true, format: num },
+                    { key: "spend_lakh", label: "Media spend", num: true, format: lakhToCrore },
+                    { key: "incremental_policies", label: "Incremental", num: true, format: num },
+                    { key: "contribution", label: "Contribution", num: true, format: crore },
+                    { key: "romi", label: "ROMI", num: true, format: signed },
+                  ]} />
+                </Card>
+              )}
+            </Load>
             <Load path="churn">
               {(r) => {
                 const mine = r.by_product.find((p) => p.group === id);
                 return (
-                  <Card title="Renewals" note="Synthetic renewal data for all regions. The reasons are for all policies together; they are associations, not proof of cause.">
-                    {mine ? <p><b>{pct(mine.left_share, 1)}</b> of {name} customers due did not renew, against {pct(r.left_share, 1)} for all policies.</p>
-                      : <p>There are no renewals to study for this policy.</p>}
-                    <p>Biggest reasons for leaving, across all policies:</p>
+                  <Card title="Renewals" note="Synthetic renewal data for all regions. The reasons are for all products together; they are associations, not proof of cause.">
+                    {mine ? <p><b>{pct(mine.left_share, 1)}</b> of {name} customers due did not renew, against {pct(r.left_share, 1)} for all products.</p>
+                      : <p>There are no renewals to study for this product.</p>}
+                    <p>Factors most associated with leaving, across all products:</p>
                     <ul>{r.drivers.slice(0, 3).map((x) => <li key={x.driver}>{x.driver}: +{dec(x.effect * 100, 1)} points</li>)}</ul>
                   </Card>
                 );
@@ -132,8 +143,15 @@ export default function Policy({ meta, query }) {
   const id = params.get("id");
   const known = meta.products.some((p) => p.id === id);
   return (
-    <Page title="Policy history" intro="What the data holds about one policy, in one place.">
-      {known ? <History key={id} id={id} meta={meta} query={query} /> : <p>Use <b>Search a policy</b> at the top to see a policy's history.</p>}
+    <Page title="Product history" intro="What the data holds about one insurance product, in one place. These are not individual customer policies.">
+      {known ? <History key={id} id={id} meta={meta} query={query} /> : (
+        <>
+          <p>Choose a product, or use the search box at the top.</p>
+          <ul className="choices">
+            {meta.products.map((p) => <li key={p.id}><Link to={`/policy?id=${p.id}${query ? `&${query}` : ""}`}>{p.name}</Link></li>)}
+          </ul>
+        </>
+      )}
     </Page>
   );
 }

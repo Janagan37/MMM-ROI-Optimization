@@ -49,6 +49,20 @@ export function SeasonReport({ query, products, product: fixed }) {
   );
 }
 
+function FactorTrend({ factors, monthly }) {
+  const [component, setComponent] = useState(factors[0]?.component);
+  const chosen = factors.find((f) => f.component === component) ?? factors[0];
+  return (
+    <Card title="One factor over time" note="Policies a month the model attributes to this factor. An association in past data is not proof that the factor caused them.">
+      <label className="inline">Factor
+        <select value={component} onChange={(e) => setComponent(e.target.value)}>{factors.map((f) => <option key={f.component} value={f.component}>{f.factor}</option>)}</select>
+      </label>
+      <p className="note">{chosen.note} Source: {chosen.source}.</p>
+      <Lines data={pivot(monthly, "month", "component", "policies")} x="month" series={[{ key: component, name: chosen.factor, color: "var(--s1)" }]} />
+    </Card>
+  );
+}
+
 export default function External({ query, meta }) {
   const items = COMPONENTS.map((c) => ({ key: c, name: c[0].toUpperCase() + c.slice(1) }));
   const single = (key, name) => [{ key, name, color: "var(--s1)" }];
@@ -64,9 +78,12 @@ export default function External({ query, meta }) {
             <SeasonReport query={query} products={meta.products} />
             <Card title="Estimated influence">
               <Table rows={d.factors} columns={[
-                { key: "factor", label: "Factor" }, { key: "weekly_policies", label: "Policies per week", num: true, format: num }, { key: "note", label: "Reading" },
+                { key: "factor", label: "Factor" }, { key: "weekly_policies", label: "Policies per week", num: true, format: num }, { key: "note", label: "Reading", wide: true },
+                { key: "source", label: "Source", text: true }, { key: "from", label: "Data from" }, { key: "to", label: "Data to" },
+                { key: "availability", label: "Availability" }, { key: "confidence", label: "Confidence", text: true },
               ]} />
             </Card>
+            <FactorTrend factors={d.factors} monthly={wholeMonths(d.monthly, meta)} />
             <div className="grid">
               <Card title="Customer price index (incl. GST)"><Lines data={d.indicators} x="week_start" series={single("price_index", "Price index")} format={one} /></Card>
               <Card title="Competitor activity index"><Lines data={d.indicators} x="week_start" series={single("competitor_index", "Activity")} format={one} /></Card>

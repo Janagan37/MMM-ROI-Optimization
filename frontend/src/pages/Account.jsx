@@ -1,10 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { accessKey, saveAccessKey, useApi } from "../api.js";
 import { Card, Page } from "../components/ui.jsx";
 
 /* Profile and settings are kept in this browser only: the prototype has no sign-in or user accounts. */
 const KEY = "planner-preferences";
-const DEFAULTS = { name: "", role: "", team: "", textSize: "100%", margin: "", flex: 30 };
+const DEFAULTS = { name: "", role: "", team: "", textSize: "100%", theme: "system", margin: "", flex: 30 };
 const listeners = new Set();
 let current;
 
@@ -31,6 +32,20 @@ export function savePreferences(changes) {
 
 export function usePreferences() {
   return useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, read);
+}
+
+const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+/** "light" or "dark": the saved choice, otherwise whatever the computer is set to. */
+export function useTheme() {
+  const { theme } = usePreferences();
+  const systemDark = useSyncExternalStore((f) => {
+    const query = darkQuery();
+    query.addEventListener("change", f);
+    return () => query.removeEventListener("change", f);
+  }, () => darkQuery().matches);
+  if (theme === "light" || theme === "dark") return theme;
+  return systemDark ? "dark" : "light";
 }
 
 export const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
@@ -64,9 +79,17 @@ export function Settings({ meta }) {
   useEffect(() => { document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
   return (
     <Page title="Settings" intro="Your profile, display choices and help. Everything is kept in this browser only.">
+      <div className="grid">
       <ProfileCard />
       <Card title="Display">
         <div className="form">
+          <label>Theme
+            <select value={prefs.theme} onChange={(e) => savePreferences({ theme: e.target.value })}>
+              <option value="system">Same as this computer</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
           <label>Text size
             <select value={prefs.textSize} onChange={(e) => savePreferences({ textSize: e.target.value })}>
               <option value="100%">Standard</option>
@@ -91,39 +114,62 @@ export function Settings({ meta }) {
           </label>
         </div>
       </Card>
+      <AccessCard />
+      <Card title="Data, model and history">
+        <p className="row"><Link to="/data-quality">Data quality</Link><Link to="/validation">Model validation</Link><Link to="/activity">Audit history</Link></p>
+      </Card>
       <Card title="Reset">
-        <button type="button" onClick={() => savePreferences({ textSize: DEFAULTS.textSize, margin: DEFAULTS.margin, flex: DEFAULTS.flex })}>
+        <button type="button" onClick={() => savePreferences({ textSize: DEFAULTS.textSize, theme: DEFAULTS.theme, margin: DEFAULTS.margin, flex: DEFAULTS.flex })}>
           Reset settings to standard
         </button>
       </Card>
-      <HelpCards />
+      </div>
+      <HelpCards metrics={meta.metrics} />
     </Page>
   );
 }
 
+// The metrics come from the API, so this list and the tiles cannot say different things.
 const WORDS = [
-  ["Incremental policies", "Sales that would not have happened without the marketing, as estimated by the model."],
-  ["ROMI", "Return on marketing money. +50% means ₹100 spent brought back the ₹100 and ₹50 more in contribution profit."],
   ["CAC", "Cost to acquire one customer: spend divided by the policies it is credited with."],
-  ["Contribution", "What a policy leaves after margin and commission, before media spend."],
   ["Attributed", "What an ad platform or last click claims. It is not proof the ad caused the sale."],
   ["Adstock and saturation", "Advertising keeps working for a while, and each extra rupee brings a little less than the one before."],
 ];
 
-function HelpCards() {
+function AccessCard() {
+  const [key, setKey] = useState(accessKey);
+  const [saved, setSaved] = useState(0);
+  const who = useApi("whoami", saved);
+  return (
+    <Card title="Access and roles" note="Users and roles are set on the server (APP_USERS). The key is kept in this browser. This is a prototype scheme, not single sign-on.">
+      {who.data && (
+        <p>{!who.data.access_control ? "Access control is off: everything is open, and names are recorded as typed, not verified."
+          : who.data.role ? `Signed in as ${who.data.name}, role: ${who.data.role}.` : "Access control is on. Enter your key to approve, review or see customer records."}</p>
+      )}
+      <form className="form" onSubmit={(e) => { e.preventDefault(); saveAccessKey(key.trim()); setSaved((v) => v + 1); }}>
+        <label>Access key<input type="password" value={key} autoComplete="off" maxLength={200} onChange={(e) => setKey(e.target.value)} /></label>
+        <button type="submit">Save key</button>
+      </form>
+    </Card>
+  );
+}
+
+function HelpCards({ metrics }) {
+  const words = [...Object.values(metrics).map((d) => [d.label, d.meaning]), ...WORDS];
   return (
     <div id="help">
       <Card title="Help: where to find things">
         <ul>
           <li><b>Results</b>: what was sold, and what marketing added and returned.</li>
           <li><b>Market</b>: competitors, outside factors, and what people search for and say.</li>
-          <li><b>Decide</b>: renewals, budget, recommendations, and how far to trust the model.</li>
-          <li><b>Search a policy</b>, at the top of every page, opens that policy's history.</li>
+          <li><b>Decide</b>: renewals, budget, recommendations and experiments.</li>
+          <li><b>Trust</b>: model accuracy, data quality and the history of decisions.</li>
+          <li><b>Search a product</b>, at the top of every page, opens that product's history.</li>
         </ul>
       </Card>
       <Card title="Words used here">
         <dl className="words">
-          {WORDS.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}
+          {words.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}
         </dl>
       </Card>
     </div>

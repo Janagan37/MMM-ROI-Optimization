@@ -30,6 +30,10 @@ class Filters:
     product: str | None = None
     campaign: str | None = None
 
+    def __post_init__(self):
+        if self.start and self.end and self.end < self.start:
+            raise ValueError("the end date is before the start date")
+
 
 def fetch(table: str, f: Filters, run_id: int | None = None) -> pd.DataFrame:
     """Rows of mi.<table> matching the filters that apply to that table."""

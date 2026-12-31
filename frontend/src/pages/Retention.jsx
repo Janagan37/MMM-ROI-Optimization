@@ -42,6 +42,41 @@ function TestPlanner() {
   );
 }
 
+function Priority() {
+  const [typed, setTyped] = useState("50");
+  const cost = Number(typed) >= 0 && typed !== "" ? Math.min(Number(typed), 100000) : 50;
+  return (
+    <Card title="Risk segments and whom to contact first" note="High risk is 30% or more chance of leaving, medium 15% to 30%. Value of a contact = fall in the chance of leaving × premium × assumed margin, less the cost of the contact. First year only. Model estimates on synthetic data.">
+      <label className="inline">Cost of one contact, ₹ (assumption)
+        <input type="number" min="0" max="100000" value={typed} onChange={(e) => setTyped(e.target.value)} />
+      </label>
+      <Load path={`retention-plan?size=1000&contact_cost=${cost}`}>
+        {(t) => (
+          <>
+            <Table sortable={false} rows={t.segments} columns={[
+              { key: "segment", label: "Risk segment" },
+              { key: "customers", label: "Customers due", num: true, format: num },
+              { key: "risk", label: "Average chance of leaving", num: true, format: (v) => (v === null ? "n/a" : share(v)) },
+              { key: "premium_at_risk", label: "Premium at risk", num: true, format: crore },
+              { key: "worth_contacting", label: "Worth contacting", num: true, format: num },
+              { key: "net_value", label: "Net value of contacting", num: true, format: crore },
+            ]} />
+            <p className="note">{num(t.worth_contacting)} of {num(t.due)} customers are worth contacting at this cost. The 200 most valuable, in order:</p>
+            <Table search pageSize={15} rows={t.priority} columns={[
+              { key: "policy_id", label: "Policy" },
+              { key: "segment", label: "Risk" },
+              { key: "risk", label: "Chance of leaving", num: true, format: share },
+              { key: "premium_at_risk", label: "Premium at risk (Rs)", num: true, format: num },
+              { key: "net_value", label: "Net value of contact (Rs)", num: true, format: num },
+              { key: "reasons", label: "Why this risk", wide: true },
+            ]} />
+          </>
+        )}
+      </Load>
+    </Card>
+  );
+}
+
 export default function Retention() {
   return (
     <Page title="Customer retention" intro="Who does not renew, what goes with it, and which actions would keep more customers. Synthetic policies: these are not Star Health customers or findings.">
@@ -56,7 +91,7 @@ export default function Retention() {
                 ["Ranking accuracy (AUC)", r.test_auc.toFixed(2), "unseen policies; 0.5 is a coin toss, 1 is perfect"],
                 ["Riskiest tenth", share(r.risk_deciles[0].actual), `against ${share(r.risk_deciles.at(-1).actual)} in the safest tenth`],
               ]} />
-              <Card title="What changes the chance of leaving" note="Percentage points, holding everything else the same. Red raises the risk, blue lowers it. On real data this shows association, not proof of cause.">
+              <Card title="Factors associated with non-renewal" note="Percentage points, holding everything else the same. Red raises the risk, blue lowers it. On real data this shows association, not proof of cause.">
                 <Bars data={r.drivers} label="driver" value="effect" name="Change in chance of leaving" format={points}
                   color={(d) => (d.effect > 0 ? "var(--s8)" : "var(--s1)")} />
                 <Table fold rows={r.drivers} columns={[
@@ -73,6 +108,7 @@ export default function Retention() {
                   { key: "share_of_leavers", label: "Share of leavers", num: true, format: share },
                 ]} />
               </Card>
+              <Priority />
               <TestPlanner />
               <Card title="Predicted against actual, by risk tenth" note="Tenth 1 is the riskiest. Close bars mean the scores can be trusted to choose whom to contact first.">
                 <Pairs data={r.risk_deciles.map((d) => ({ ...d, name: `Tenth ${d.decile}` }))} x="name" format={share} series={[

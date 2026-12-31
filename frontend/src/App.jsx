@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
 import { useApi } from "./api.js";
 import { Filters, Loading } from "./components/ui.jsx";
+import { day } from "./format.js";
+import Icon from "./components/icons.jsx";
+import ThemeButton from "./components/ThemeButton.jsx";
 import Landing from "./pages/Landing.jsx";
 import Overview from "./pages/Overview.jsx";
 import Products from "./pages/Products.jsx";
@@ -14,10 +17,14 @@ import Budget from "./pages/Budget.jsx";
 import Recommendations from "./pages/Recommendations.jsx";
 import Retention from "./pages/Retention.jsx";
 import Policy, { PolicySearch } from "./pages/Policy.jsx";
-import { Settings, initials, savePreferences, usePreferences } from "./pages/Account.jsx";
+import { Settings, initials, savePreferences, usePreferences, useTheme } from "./pages/Account.jsx";
 import Validation from "./pages/Validation.jsx";
+import DataQuality from "./pages/DataQuality.jsx";
+import Experiments from "./pages/Experiments.jsx";
+import Activity from "./pages/Activity.jsx";
+import Campaign from "./pages/Campaign.jsx";
 
-// [path, label, component, filters that apply to the page], grouped as they appear in the menu
+// [path, label, component, filters that apply to the page]; the path also names the menu icon, grouped as they appear in the menu
 const GROUPS = [
   ["Results", [
     ["/overview", "Executive overview", Overview, ["start", "end", "region", "product", "channel", "campaign"]],
@@ -33,18 +40,18 @@ const GROUPS = [
   ["Decide", [
     ["/retention", "Customer retention", Retention, []],
     ["/budget", "Budget optimization", Budget, []],
+    ["/campaign", "Campaign planner", Campaign, []],
     ["/recommendations", "Recommendations", Recommendations, []],
+    ["/experiments", "Experiments", Experiments, []],
+  ]],
+  ["Trust", [
     ["/validation", "Model validation", Validation, []],
+    ["/data-quality", "Data quality", DataQuality, []],
+    ["/activity", "Activity history", Activity, []],
   ]],
 ];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
-const TITLES = { "/policy": "Policy history", "/settings": "Settings" };
-
-const MenuIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path d="M4 6h16M4 12h16M4 18h16" />
-  </svg>
-);
+const TITLES = { "/policy": "Product history", "/settings": "Settings" };
 
 function ToTop() {
   const [far, setFar] = useState(false);
@@ -56,16 +63,38 @@ function ToTop() {
   return far && <button type="button" className="totop" onClick={() => window.scrollTo({ top: 0 })}>Back to top</button>;
 }
 
+/** The notice behind the header chip. Closes on Escape or a click elsewhere, like any pop-up. */
+function SyntheticNotice() {
+  const box = useRef(null);
+  useEffect(() => {
+    const close = (e) => {
+      if (e.type === "keydown" ? e.key !== "Escape" : box.current.contains(e.target)) return;
+      box.current.open = false;
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", close);
+    return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", close); };
+  }, []);
+  return (
+    <details className="synthetic" ref={box}>
+      <summary><Icon name="info" size={16} />Synthetic data</summary>
+      <p>Sales, spend, ROI and sentiment here are generated for method testing. None of it is Star Health data. Only the competitor page holds public information.</p>
+    </details>
+  );
+}
+
 /** Search and the way to your profile, on every dashboard page. */
 function TopBar({ meta }) {
   const { pathname, search } = useLocation();
   const { name, role, navHidden } = usePreferences();
   return (
     <header className="topbar">
-      <button type="button" className="sidetoggle" aria-expanded={!navHidden} aria-controls="sidebar"
+      <button type="button" className="iconbutton sidetoggle" aria-expanded={!navHidden} aria-controls="sidebar"
         aria-label={navHidden ? "Show menu" : "Hide menu"} title={navHidden ? "Show menu" : "Hide menu"}
-        onClick={() => savePreferences({ navHidden: !navHidden })}><MenuIcon /></button>
+        onClick={() => savePreferences({ navHidden: !navHidden })}><Icon name="menu" /></button>
       {meta ? <PolicySearch key={pathname + search} products={meta.products} /> : <span />}
+      <SyntheticNotice />
+      <ThemeButton />
       <Link className="userlink" to="/settings" aria-label={name ? `Settings for ${name}` : "Settings and profile"}>
         <span className="avatar" aria-hidden="true">{initials(name) || "?"}</span>
         <span>{name || "Your profile"}{role && <small>{role}</small>}</span>
@@ -105,6 +134,13 @@ function FilterBar({ meta, allowed }) {
     .filter((c) => (!params.get("channel") || c.channel_id === params.get("channel"))
       && (!params.get("product") || c.product_id === params.get("product")))
     .map((c) => ({ id: c.id, name: c.id }));
+  const nameIn = (list, id) => list.find((o) => o.id === id)?.name ?? id;
+  const chosen = allowed.filter((k) => params.has(k)).map((k) => {
+    const v = params.get(k);
+    if (k === "start") return `from ${monthName(v.slice(0, 7))}`;
+    if (k === "end") return `to ${monthName(v.slice(0, 7))}`;
+    return nameIn({ product: meta.products, channel: meta.channels, region: meta.regions, campaign: campaigns }[k], v);
+  });
   return (
     <div className="filters">
       {["start", "end"].filter((k) => allowed.includes(k)).map((k) => {
@@ -131,6 +167,7 @@ function FilterBar({ meta, allowed }) {
         allowed.forEach((k) => next.delete(k));
         setParams(next, { replace: true });
       }}>Clear filters</button>}
+      {chosen.length > 0 && <p className="showing" role="status">Showing only: {chosen.join(" · ")}</p>}
     </div>
   );
 }
@@ -158,28 +195,24 @@ function Dashboard() {
       <nav id="sidebar" aria-label="Dashboard">
         <Link className="brand" to="/">Marketing ROI and Budget Planner<small>Star Health prototype</small></Link>
         <button type="button" className="menubutton" aria-expanded={open} aria-controls="menu"
-          onClick={() => setOpenOn(open ? null : pathname)}><MenuIcon />{open ? "Close" : "Menu"}</button>
+          onClick={() => setOpenOn(open ? null : pathname)}><Icon name="menu" />{open ? "Close" : "Menu"}</button>
         <div id="menu" className={open ? "menu open" : "menu"}>
           {GROUPS.map(([group, pages]) => (
             <div className="group" key={group}>
               <span>{group}</span>
               {pages.map(([path, label]) => (
-                <NavLink key={path} to={{ pathname: path, search: params.toString() }} end>{label}</NavLink>
+                <NavLink key={path} to={{ pathname: path, search: params.toString() }} end><Icon name={path.slice(1)} />{label}</NavLink>
               ))}
             </div>
           ))}
           <div className="group bottom">
-            <NavLink to="/settings">Settings</NavLink>
+            <NavLink to="/settings"><Icon name="settings" />Settings</NavLink>
           </div>
         </div>
       </nav>
       <div className="column">
       <TopBar meta={meta} />
       <main id="content">
-        <div className="flag">
-          <strong>Synthetic data.</strong> Sales, spend, ROI and sentiment here are generated for method testing.
-          None of it is Star Health data. Only the competitor page holds public information.
-        </div>
         {error && <div className="error" role="alert">{error}</div>}
         {!error && !meta && <Loading />}
         {meta && (
@@ -196,7 +229,8 @@ function Dashboard() {
         )}
       </main>
       <footer className="foot">
-        <span>Marketing ROI and Budget Planner · Prototype on synthetic data</span>
+        <span>Marketing ROI and Budget Planner · Prototype on synthetic data
+          {meta && ` · Data to week of ${day(meta.data_through)} · Model run ${meta.run_id}, ${day(meta.trained_at)}`}</span>
         <Link to="/settings#help">What do ROMI, incremental and CAC mean?</Link>
       </footer>
       <ToTop />
@@ -208,6 +242,8 @@ function Dashboard() {
 export default function App() {
   const { pathname } = useLocation();
   const { textSize } = usePreferences();
+  const theme = useTheme();
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { document.documentElement.style.fontSize = textSize; }, [textSize]);
   useEffect(() => {
     window.scrollTo(0, 0);
